@@ -1892,6 +1892,7 @@
         };
         stage.appendChild(el);
       });
+      preloadPostcardImages();
     }
 
     // Группировка товарных ссылок по типу видимой игрушки (слоты палитр).
@@ -2199,7 +2200,23 @@
       });
     }
 
+    // Прогрев кэша картинок открытки: уникальные фигуры/игрушки текущей расстановки
+    // плюс логотип грузятся параллельно заранее, чтобы шаринг рисовал из готового кэша.
+    function preloadPostcardImages() {
+      const jobs = [getLemanaLogoImage()];
+      for (const item of placedItems) {
+        if (item.type === 'santa' || item.type === 'deer') {
+          jobs.push(loadFigureImage(currentCollectionKey, item.type));
+        } else {
+          const idx = item.ornIdx !== undefined ? item.ornIdx : ORNAMENT_INDEX[item.type];
+          jobs.push(loadOrnamentImage(currentCollectionKey, idx));
+        }
+      }
+      return Promise.all(jobs).catch(() => {});
+    }
+
     async function renderPostcard() {
+      await preloadPostcardImages();
       // Сцена рисуется в полном размере 800x980, затем кадрируется по ёлке и фигурам
       const full = document.createElement('canvas');
       full.width = 800;
@@ -2268,9 +2285,8 @@
       }
       ctx.fillText(label, textX, y0 + 48);
 
-      const dataUrl = canvas.toDataURL('image/png');
       const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-      return { dataUrl, blob };
+      return { blob };
     }
 
     async function copyToClipboard(text) {
@@ -2301,42 +2317,55 @@
       return `🎄 Моя ёлка в стиле «${col.title}» в Лемана ПРО!\n${col.catalogUrl}\nНаряди свою ёлку на ${APP_URL}`;
     }
 
+    // Защита от повторных тапов и текущий blob-URL открытки (отзывается при новой генерации)
+    let _shareInFlight = false;
+    let _postcardUrl = null;
+
     document.getElementById('btnShare').onclick = async () => {
-      const col = COLLECTIONS[currentCollectionKey];
-      const shareCaption = buildShareText(col);
-      const fullCopyText = shareCaption;
+      if (_shareInFlight) return;
+      _shareInFlight = true;
+      showToast('Готовим открытку…');
+      try {
+        const col = COLLECTIONS[currentCollectionKey];
+        const shareCaption = buildShareText(col);
+        const fullCopyText = shareCaption;
 
-      const postcard = await renderPostcard();
+        const postcard = await renderPostcard();
 
-      if (navigator.share) {
-        try {
-          if (postcard.blob) {
-            const file = new File([postcard.blob], 'elka-lemanapro.png', { type: 'image/png' });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({
-                title: 'Наряди ёлку — Лемана ПРО',
-                text: shareCaption,
-                files: [file]
-              });
-              return;
+        if (navigator.share) {
+          try {
+            if (postcard.blob) {
+              const file = new File([postcard.blob], 'elka-lemanapro.png', { type: 'image/png' });
+              if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                  title: 'Наряди ёлку — Лемана ПРО',
+                  text: shareCaption,
+                  files: [file]
+                });
+                return;
+              }
             }
+            await navigator.share({
+              title: 'Наряди ёлку — Лемана ПРО',
+              text: shareCaption
+            });
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
           }
-          await navigator.share({
-            title: 'Наряди ёлку — Лемана ПРО',
-            text: shareCaption
-          });
-          return;
-        } catch (err) {
-          if (err.name === 'AbortError') return;
         }
-      }
 
-      await copyToClipboard(fullCopyText);
-      postcardPreview.src = postcard.dataUrl;
-      btnDownloadPostcard.href = postcard.dataUrl;
-      document.getElementById('shareTextBox').textContent = fullCopyText;
-      shareModal.classList.add('open');
-      showToast('Ссылка на коллекцию скопирована!');
+        await copyToClipboard(fullCopyText);
+        if (_postcardUrl) URL.revokeObjectURL(_postcardUrl);
+        _postcardUrl = URL.createObjectURL(postcard.blob);
+        postcardPreview.src = _postcardUrl;
+        btnDownloadPostcard.href = _postcardUrl;
+        document.getElementById('shareTextBox').textContent = fullCopyText;
+        shareModal.classList.add('open');
+        showToast('Ссылка на коллекцию скопирована!');
+      } finally {
+        _shareInFlight = false;
+      }
     };
 
     async function copyShareTextToClipboard() {
