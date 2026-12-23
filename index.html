@@ -1949,6 +1949,40 @@
       });
     }
 
+    // Геометрия сцены во viewBox 400x460: ярусы ёлки, ствол и сугроб
+    const TREE_TIERS = [
+      { ax: 200, ay: 225, hw: 118, by: 375 },
+      { ax: 200, ay: 165, hw: 98, by: 298 },
+      { ax: 200, ay: 110, hw: 78, by: 222 },
+      { ax: 200, ay: 46, hw: 54, by: 148 }
+    ];
+    const SNOW = { cx: 200, cy: 422, rx: 165, ry: 32 };
+
+    function pointInTreeOrSnow(X, Y) {
+      for (const t of TREE_TIERS) {
+        if (Y >= t.ay && Y <= t.by + 14 &&
+            Math.abs(X - t.ax) <= (t.hw * (Y - t.ay)) / (t.by - t.ay) + 2) return true;
+      }
+      if (X >= 183 && X <= 217 && Y >= 363 && Y <= 419) return true;
+      const dx = (X - SNOW.cx) / (SNOW.rx + 3);
+      const dy = (Y - SNOW.cy) / (SNOW.ry + 3);
+      return dx * dx + dy * dy <= 1;
+    }
+
+    // Игрушка считается размещённой, если хотя бы чуть задевает ёлку или сугроб
+    function canPlaceAt(xPct, yPct, sizePx, rect) {
+      const cx = (xPct / 100) * 400;
+      const cy = (yPct / 100) * 460;
+      const hx = ((sizePx / 2) / rect.width) * 400 + 2;
+      const hy = ((sizePx / 2) / rect.height) * 460 + 2;
+      const pts = [
+        [cx, cy],
+        [cx - hx, cy - hy], [cx + hx, cy - hy], [cx - hx, cy + hy], [cx + hx, cy + hy],
+        [cx, cy - hy], [cx, cy + hy], [cx - hx, cy], [cx + hx, cy]
+      ];
+      return pts.some(([X, Y]) => pointInTreeOrSnow(X, Y));
+    }
+
     function setupDragFromPalette(element, itemMeta) {
       element.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -1978,7 +2012,8 @@
           const relX = ((ev.clientX - rect.left) / rect.width) * 100;
           const relY = ((ev.clientY - rect.top) / rect.height) * 100;
 
-          if (relX >= 18 && relX <= 82 && relY >= 6 && relY <= 95) {
+          if (relX >= 4 && relX <= 96 && relY >= 2 && relY <= 98 &&
+              canPlaceAt(relX, relY, itemMeta.size, rect)) {
             const placed = {
               id: nextId++,
               type: itemMeta.id,
@@ -1991,6 +2026,8 @@
             if (isOrn) ornCycle[itemMeta.id] = (dropIdx + 1) % 5;
             renderPlacedItems();
             renderPalettes();
+          } else {
+            showToast('Только на ёлку или на сугроб!');
           }
         };
 
@@ -2007,13 +2044,17 @@
       placedItems = [];
       placedItems.push({ id: nextId++, type: 'star', x: 50, y: 11.5 });
 
+      const stageRect = stage.getBoundingClientRect();
       const ornaments = ['ball', 'toy', 'icicle', 'figurine'];
       for (let i = 0; i < luckyDensity; i++) {
         const t = (i + 0.5) / luckyDensity;
         const y = 23 + t * 55;
         const maxHalfWidth = 6 + t * 21;
-        const x = 50 + (Math.random() * 2 - 1) * maxHalfWidth;
+        let x = 50 + (Math.random() * 2 - 1) * maxHalfWidth;
         const type = ornaments[Math.floor(Math.random() * ornaments.length)];
+        const ornSize = ALL_ITEM_TYPES.find(it => it.id === type).size;
+        if (!canPlaceAt(x, y, ornSize, stageRect)) x = 50 + (x - 50) * 0.55;
+        if (!canPlaceAt(x, y, ornSize, stageRect)) continue;
         placedItems.push({
           id: nextId++,
           type,
