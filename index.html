@@ -2086,27 +2086,28 @@
       renderPlacedItems();
     };
 
-    // Прямая отрисовка ёлки на Canvas (без внешней загрузки SVG)
+    // Прямая отрисовка ёлки на Canvas (без внешней загрузки SVG).
+    // Елка шире сцены (x1.2) — открытка должна быть пропорциональнее для мессенджеров.
     function drawTreeOnCanvas(ctx) {
       // Сугроб
-      const snowGrad = ctx.createRadialGradient(400, 844, 20, 400, 844, 330);
+      const snowGrad = ctx.createRadialGradient(400, 844, 20, 400, 844, 390);
       snowGrad.addColorStop(0, '#e8f3f1');
       snowGrad.addColorStop(1, '#9cb8b3');
       ctx.fillStyle = snowGrad;
       ctx.beginPath();
-      ctx.ellipse(400, 844, 330, 64, 0, 0, Math.PI * 2);
+      ctx.ellipse(400, 844, 390, 64, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Ствол
       ctx.fillStyle = '#4a2e1b';
-      ctx.fillRect(370, 730, 60, 104);
+      ctx.fillRect(364, 730, 72, 104);
 
-      // Ярусы веток (масштаб 2x от viewBox 400x460)
+      // Ярусы веток (масштаб 2x от viewBox 400x460, ширина x1.2)
       const tiers = [
-        { topY: 450, botY: 750, halfW: 236, color: '#1b5932' },
-        { topY: 330, botY: 596, halfW: 196, color: '#226b3d' },
-        { topY: 220, botY: 444, halfW: 156, color: '#2b824b' },
-        { topY: 92,  botY: 296, halfW: 108, color: '#36995a' }
+        { topY: 450, botY: 750, halfW: 284, color: '#1b5932' },
+        { topY: 330, botY: 596, halfW: 236, color: '#226b3d' },
+        { topY: 220, botY: 444, halfW: 188, color: '#2b824b' },
+        { topY: 92,  botY: 296, halfW: 130, color: '#36995a' }
       ];
 
       tiers.forEach(t => {
@@ -2122,10 +2123,10 @@
       // Огоньки гирлянды
       ctx.fillStyle = '#ffd86b';
       const garlands = [
-        { y0: 270, y1: 310, w: 76, count: 6 },
-        { y0: 404, y1: 460, w: 124, count: 9 },
-        { y0: 552, y1: 624, w: 172, count: 12 },
-        { y0: 704, y1: 788, w: 208, count: 15 }
+        { y0: 270, y1: 310, w: 92, count: 6 },
+        { y0: 404, y1: 460, w: 150, count: 9 },
+        { y0: 552, y1: 624, w: 208, count: 12 },
+        { y0: 704, y1: 788, w: 250, count: 15 }
       ];
       garlands.forEach(g => {
         for (let i = 0; i <= g.count; i++) {
@@ -2249,9 +2250,10 @@
         await drawOrnamentOnCanvas(fctx, item, px, py, meta.size, currentCollectionKey);
       }
 
-      // Кадр: бока — по краям ёлки и крайних игрушек, сверху — над звездой,
-      // снизу — под фигурами и низом ствола (ствол 834, фигуры до ~850)
-      const cropX = 150, cropY = 56, cropW = 500, cropH = 802;
+      // Кадр: бока — с запасом вокруг широкой ёлки (116..684) и крайних игрушек,
+      // сверху — над звездой, снизу — под фигурами и низом ствола (ствол 834, фигуры до ~850).
+      // 680x882 (~3:4) — открытка не выглядит вытянутой в Telegram/MAX.
+      const cropX = 60, cropY = 56, cropW = 680, cropH = 802;
 
       const canvas = document.createElement('canvas');
       canvas.width = cropW;
@@ -2314,7 +2316,7 @@
     const APP_URL = 'https://наряди-ёлку.рф';
 
     function buildShareText(col) {
-      return `🎄 Моя ёлка в стиле «${col.title}» в Лемана ПРО!\n${col.catalogUrl}\nНаряди свою ёлку на ${APP_URL}`;
+      return `🎄 Моя ёлка в стиле «${col.title}» в Лемана ПРО!\n${col.catalogUrl}\nПодбери свою коллекцию на ${APP_URL}`;
     }
 
     // Защита от повторных тапов и текущий blob-URL открытки (отзывается при новой генерации)
