@@ -576,6 +576,11 @@
         user-select: text;
         -webkit-user-select: text;
       }
+      /* Название коллекции в тексте — ссылка на каталог в брендовом зелёном */
+      .share-text-box a {
+        color: #4d910c;
+        text-decoration: underline;
+      }
       #btnCopyShareLink {
         display: none;
       }
@@ -2333,6 +2338,13 @@
       return `🎄 Моя ёлка в стиле «${col.title}» в Лемана ПРО!\n${col.catalogUrl}\nПодбери свою коллекцию на ${APP_URL}`;
     }
 
+    // Текст в модалке: название коллекции — кликабельная ссылка на каталог,
+    // сырая ссылка отдельной строкой в отображении не нужна (в скопированном
+    // тексте она остаётся: мессенджеры не делают кликабельным произвольный текст)
+    function buildShareDisplayHtml(col) {
+      return `🎄 Моя ёлка в стиле <a href="${col.catalogUrl}" target="_blank" rel="noopener">«${col.title}»</a> в Лемана ПРО!\nПодбери свою коллекцию на ${APP_URL}`;
+    }
+
     // Защита от повторных тапов, текущий blob-URL открытки (отзывается при новой
     // генерации) и кэш фоновой предгенерации
     let _shareInFlight = false;
@@ -2367,7 +2379,7 @@
       _postcardUrl = URL.createObjectURL(blob);
       postcardPreview.src = _postcardUrl;
       btnDownloadPostcard.href = _postcardUrl;
-      document.getElementById('shareTextBox').textContent = shareCaption;
+      document.getElementById('shareTextBox').innerHTML = buildShareDisplayHtml(COLLECTIONS[currentCollectionKey]);
       shareModal.classList.add('open');
       showToast('Ссылка на коллекцию скопирована!');
     }
@@ -2439,7 +2451,11 @@
 
     document.getElementById('btnCopyShareLink').onclick = copyShareTextToClipboard;
     // Десктоп: клик по выведенному тексту копирует его
-    document.getElementById('shareTextBox').onclick = copyShareTextToClipboard;
+    document.getElementById('shareTextBox').onclick = (e) => {
+      // Клик по ссылке-названию коллекции — переход в каталог, без копирования
+      if (e.target.closest('a')) return;
+      copyShareTextToClipboard();
+    };
 
     document.getElementById('closeShareModal').onclick = () => {
       shareModal.classList.remove('open');
