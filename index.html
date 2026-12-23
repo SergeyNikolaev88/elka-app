@@ -354,6 +354,21 @@
     }
 
     .products-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .product-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .product-cards {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
       gap: 10px;
@@ -387,8 +402,18 @@
     .product-bottom {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       justify-content: flex-end;
+      gap: 6px;
       margin-top: 4px;
+    }
+
+    .product-sku {
+      font-size: 10px;
+      color: var(--muted);
+      margin-right: auto;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .product-buy {
@@ -687,10 +712,17 @@
         colors: { primary: '#d92d20', secondary: '#eab308', extra: '#15803d' },
         catalogUrl: 'https://lemanapro.ru/catalogue/novogodnyaya-kollekciya-rozhdestvenskie-istorii/',
         products: [
-          { type: 'ball', name: 'Набор шаров Kreaforta «Рождество», 6 см', url: 'https://lemanapro.ru' },
-          { type: 'star', name: 'Верхушка на ёлку «Звезда золотая»', url: 'https://lemanapro.ru' },
-          { type: 'figurine', name: 'Подвеска «Щелкунчик» деревянная', url: 'https://lemanapro.ru' },
-          { type: 'santa', name: 'Фигура под ёлку «Дед Мороз в шубе», 45 см', url: 'https://lemanapro.ru' }
+          { type: 'ball', name: 'Набор елочных шаров KREAFORTA ø6 см красный 18 шт.', url: 'https://lemanapro.ru/product/nabor-elochnyh-sharov-kreaforta-6-sm-krasnyy-18-sht-89420554/', sku: '89420554' },
+          { type: 'ball', name: 'Шар елочный KREAFORTA с блестками ø8 см красный', url: 'https://lemanapro.ru/product/shar-elochnyy-kreaforta-s-blestkami-8-sm-krasnyy-89420609/', sku: '89420609' },
+          { type: 'toy', name: 'Украшение декоративное KREAFORTA Снегирь 19 см красный', url: 'https://lemanapro.ru/product/ukrashenie-dekorativnoe-kreaforta-snegir-19-sm-krasnyy-89420685/', sku: '89420685' },
+          { type: 'toy', name: 'Украшение декоративное KREAFORTA Яблоко 8 см красный', url: 'https://lemanapro.ru/product/ukrashenie-dekorativnoe-kreaforta-yabloko-8-sm-krasnyy-89420713/', sku: '89420713' },
+          { type: 'icicle', name: 'Украшение декоративное KREAFORTA Сосулька 25 см красный', url: 'https://lemanapro.ru/product/ukrashenie-dekorativnoe-kreaforta-sosulka-25-sm-krasnyy-89420705/', sku: '89420705' },
+          { type: 'figurine', name: 'Фигура декоративная KREAFORTA Щелкунчик 28 см красный', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-shchelkunchik-28-sm-krasnyy-89420259/', sku: '89420259' },
+          { type: 'figurine', name: 'Украшение подвесное KREAFORTA Олень 16 см красный', url: 'https://lemanapro.ru/product/ukrashenie-dekorativnoe-podvesnoe-kreaforta-olen-16-sm-krasnyy-89420719/', sku: '89420719' },
+          { type: 'star', name: 'Декоративная макушка KREAFORTA Звезда h19 см красный', url: 'https://lemanapro.ru/product/dekorativnaya-makushka-kreaforta-zvezda-h19-sm-krasnyy-89420770/', sku: '89420770' },
+          { type: 'santa', name: 'Фигура декоративная KREAFORTA Дед Мороз 40 см красный', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-ded-moroz-40-sm-krasnyy-89420433/', sku: '89420433' },
+          { type: 'santa', name: 'Фигура декоративная KREAFORTA Санта 30 см красный', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-santa-30-sm-krasnyy-89420273/', sku: '89420273' },
+          { type: 'deer', name: 'Фигура декоративная KREAFORTA Олень красный h70 см', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-olen-krasnyy-h70-sm-89420488/', sku: '89420488' }
         ]
       },
       first_snow: {
@@ -699,10 +731,16 @@
         colors: { primary: '#e0f2fe', secondary: '#38bdf8', extra: '#cbd5e1' },
         catalogUrl: 'https://lemanapro.ru/catalogue/novogodnyaya-kollekciya-pervyy-sneg/',
         products: [
-          { type: 'ball', name: 'Набор шаров Kreaforta «Морозное утро»', url: 'https://lemanapro.ru' },
-          { type: 'icicle', name: 'Подвеска «Сосулька хрустальная», 2 шт.', url: 'https://lemanapro.ru' },
-          { type: 'star', name: 'Звезда-снежинка серебристая', url: 'https://lemanapro.ru' },
-          { type: 'deer', name: 'Фигура декоративная «Северный олень»', url: 'https://lemanapro.ru' }
+          { type: 'ball', name: 'Набор елочных шаров KREAFORTA ø6 см белый 18 шт.', url: 'https://lemanapro.ru/product/nabor-elochnyh-sharov-kreaforta-6-sm-belyy-18-sht-89420564/', sku: '89420564' },
+          { type: 'ball', name: 'Шар елочный KREAFORTA с блестками ø8 см белый', url: 'https://lemanapro.ru/product/shar-elochnyy-kreaforta-s-blestkami-8-sm-belyy-89420666/', sku: '89420666' },
+          { type: 'toy', name: 'Украшение елочное «Ангел», 14.5x8.5 см, белый', url: 'https://lemanapro.ru/product/ukrashenie-elochnoe-angel-89381632/', sku: '89381632' },
+          { type: 'toy', name: 'Елочная игрушка Пингвин KREAFORTA 12x11 см белый', url: 'https://lemanapro.ru/product/elochnaya-igrushka-pingvin-kreaforta-12x11-sm-belyy-89469695/', sku: '89469695' },
+          { type: 'icicle', name: 'Ветка декоративная KREAFORTA Кристалы 60 см прозрачный', url: 'https://lemanapro.ru/product/vetka-dekorativnaya-kreaforta-kristaly-60-sm-prozrachnyy-89420391/', sku: '89420391' },
+          { type: 'figurine', name: 'Фигура подвесная KREAFORTA Олень 12 см белый', url: 'https://lemanapro.ru/product/figura-dekorativnaya-podvesnaya-kreaforta-olen-12-sm-belyy-89420471/', sku: '89420471' },
+          { type: 'figurine', name: 'Фигура декоративная KREAFORTA Единорог 13 см белый', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-edinorog-13-sm-belyy-89420468/', sku: '89420468' },
+          { type: 'star', name: 'Декоративная макушка KREAFORTA Звезда h25 см белый', url: 'https://lemanapro.ru/product/dekorativnaya-makushka-kreaforta-zvezda-h25-sm-belyy-89420764/', sku: '89420764' },
+          { type: 'santa', name: 'Фигура декоративная KREAFORTA Санта 30 см белый', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-santa-30-sm-belyy-89420272/', sku: '89420272' },
+          { type: 'deer', name: 'Фигура декоративная KREAFORTA Олень 37 см белый', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-olen-37-sm-belyy-89420263/', sku: '89420263' }
         ]
       },
       spicy_forest: {
@@ -711,10 +749,17 @@
         colors: { primary: '#b45309', secondary: '#15803d', extra: '#f59e0b' },
         catalogUrl: 'https://lemanapro.ru/catalogue/novogodnyaya-kollekciya-pryanyy-les/',
         products: [
-          { type: 'ball', name: 'Набор шаров Kreaforta «Лесной орех»', url: 'https://lemanapro.ru' },
-          { type: 'figurine', name: 'Подвеска «Шишка в инее», 3 шт.', url: 'https://lemanapro.ru' },
-          { type: 'icicle', name: 'Подвеска «Имбирный пряник»', url: 'https://lemanapro.ru' },
-          { type: 'deer', name: 'Фигура под ёлку «Олень лесной», 40 см', url: 'https://lemanapro.ru' }
+          { type: 'ball', name: 'Шар елочный KREAFORTA ажурный ø10 см красный', url: 'https://lemanapro.ru/product/shar-elochnyy-kreaforta-azhurnyy-10-sm-krasnyy-89420606/', sku: '89420606' },
+          { type: 'ball', name: 'Шар ёлочный «Снегирь в рябине» 85 мм', url: 'https://lemanapro.ru/product/shar-elochnyy-snegir-v-ryabine-85-mm-82856256/', sku: '82856256' },
+          { type: 'toy', name: 'Елочная игрушка Мишка с паровозом KREAFORTA 7.8x4 см коричневый', url: 'https://lemanapro.ru/product/elochnaya-igrushka-mishka-s-parovozom-kreaforta-78x4-sm-korichnevyy-89469746/', sku: '89469746' },
+          { type: 'toy', name: 'Украшение подвесное KREAFORTA Варежка 13 см зеленый', url: 'https://lemanapro.ru/product/ukrashenie-dekorativnoe-podvesnoe-kreaforta-varezhka-13-sm-zelenyy-89420699/', sku: '89420699' },
+          { type: 'icicle', name: 'Украшение подвесное KREAFORTA Коньки 18 см красный', url: 'https://lemanapro.ru/product/ukrashenie-dekorativnoe-podvesnoe-kreaforta-konki-18-sm-krasnyy-89420702/', sku: '89420702' },
+          { type: 'figurine', name: 'Набор елочных игрушек Шишки 7x8.2 см коричневый 12 шт.', url: 'https://lemanapro.ru/product/nabor-elochnyh-igrushek-shishki-7x82-sm-korichnevyy-12-sht-89435583/', sku: '89435583' },
+          { type: 'figurine', name: 'Елочная игрушка Олень блестящий 10x8 коричневый', url: 'https://lemanapro.ru/product/elochnaya-igrushka-olen-blestyashchiy-10x8-cvet-korichnevyy-87036490/', sku: '87036490' },
+          { type: 'star', name: 'Декоративная макушка KREAFORTA Звезда h21 см коричневый', url: 'https://lemanapro.ru/product/dekorativnaya-makushka-kreaforta-zvezda-h21-sm-korichnevyy-89420767/', sku: '89420767' },
+          { type: 'santa', name: 'Фигура декоративная KREAFORTA Дед Мороз 40 см коричневый', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-ded-moroz-40-sm-korichnevyy-89420431/', sku: '89420431' },
+          { type: 'santa', name: 'Фигура декоративная KREAFORTA Санта 30 см коричневый', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-santa-30-sm-korichnevyy-89420271/', sku: '89420271' },
+          { type: 'deer', name: 'Фигура декоративная KREAFORTA Олень 40 см коричневый', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-olen-40-sm-korichnevyy-89420222/', sku: '89420222' }
         ]
       },
       marshmallow_clouds: {
@@ -723,10 +768,19 @@
         colors: { primary: '#f9a8d4', secondary: '#f3e8ff', extra: '#fbbf24' },
         catalogUrl: 'https://lemanapro.ru/catalogue/novogodnyaya-kollekciya-zefirnye-oblaka/',
         products: [
-          { type: 'ball', name: 'Набор шаров Kreaforta «Пудровый зефир»', url: 'https://lemanapro.ru' },
-          { type: 'figurine', name: 'Подвеска «Балерина в пачке»', url: 'https://lemanapro.ru' },
-          { type: 'star', name: 'Верхушка «Розовое золото»', url: 'https://lemanapro.ru' },
-          { type: 'santa', name: 'Фигура «Санта в пастельном костюме»', url: 'https://lemanapro.ru' }
+          { type: 'ball', name: 'Набор елочных шаров KREAFORTA ø8 см розовый 12 шт.', url: 'https://lemanapro.ru/product/nabor-elochnyh-sharov-kreaforta-8-sm-rozovyy-12-sht-89420521/', sku: '89420521' },
+          { type: 'ball', name: 'Шар елочный KREAFORTA с блестками ø8 см розовый', url: 'https://lemanapro.ru/product/shar-elochnyy-kreaforta-s-blestkami-8-sm-rozovyy-89420604/', sku: '89420604' },
+          { type: 'toy', name: 'Украшение декоративное KREAFORTA Балерина 14 см розовый', url: 'https://lemanapro.ru/product/ukrashenie-dekorativnoe-kreaforta-balerina-14-sm-rozovyy-89420694/', sku: '89420694' },
+          { type: 'toy', name: 'Украшение декоративное KREAFORTA Птица 11 см розовый', url: 'https://lemanapro.ru/product/ukrashenie-dekorativnoe-kreaforta-ptica-11-sm-rozovyy-89420708/', sku: '89420708' },
+          { type: 'icicle', name: 'Украшение декоративное KREAFORTA Сосулька 25 см розовый', url: 'https://lemanapro.ru/product/ukrashenie-dekorativnoe-kreaforta-sosulka-25-sm-rozovyy-89420744/', sku: '89420744' },
+          { type: 'icicle', name: 'Ветка декоративная KREAFORTA Сосульки 60 см розовый', url: 'https://lemanapro.ru/product/vetka-dekorativnaya-kreaforta-sosulki-60-sm-rozovyy-89420385/', sku: '89420385' },
+          { type: 'figurine', name: 'Украшение подвесное KREAFORTA Олень 12 см розовый', url: 'https://lemanapro.ru/product/ukrashenie-dekorativnoe-podvesnoe-kreaforta-olen-12-sm-rozovyy-89420701/', sku: '89420701' },
+          { type: 'figurine', name: 'Украшение елочное «Ангел», 14.5x8.5 см, розовый', url: 'https://lemanapro.ru/product/ukrashenie-elochnoe-angel-89381633/', sku: '89381633' },
+          { type: 'star', name: 'Елочная игрушка Снежинка блестящая 10.3x9 розовый', url: 'https://lemanapro.ru/product/elochnaya-igrushka-snezhinka-blestyashchaya-103x9-cvet-rozovyy-87036493/', sku: '87036493' },
+          { type: 'santa', name: 'Фигура декоративная KREAFORTA Санта 60 см розовый', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-santa-60-sm-rozovyy-89420425/', sku: '89420425' },
+          { type: 'santa', name: 'Игрушка Дед Мороз 46 см розовый', url: 'https://lemanapro.ru/product/igrushka-ded-moroz-46-sm-cvet-rozovyy-88449984/', sku: '88449984' },
+          { type: 'deer', name: 'Фигура декоративная KREAFORTA Олень 25 см бежевый', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-olen-25-sm-bezhevyy-89420262/', sku: '89420262' },
+          { type: 'deer', name: 'Фигура декоративная KREAFORTA Олень 80 см бежевый', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-olen-80-sm-bezhevyy-89420226/', sku: '89420226' }
         ]
       },
       sparkling_mood: {
@@ -735,10 +789,18 @@
         colors: { primary: '#facc15', secondary: '#fef08a', extra: '#1f2937' },
         catalogUrl: 'https://lemanapro.ru/catalogue/novogodnyaya-kollekciya-igristoe-nastroenie/',
         products: [
-          { type: 'ball', name: 'Набор шаров Kreaforta «Шампань», 12 шт.', url: 'https://lemanapro.ru' },
-          { type: 'icicle', name: 'Подвеска «Золотой кристалл»', url: 'https://lemanapro.ru' },
-          { type: 'star', name: 'Звезда «Сияние золота»', url: 'https://lemanapro.ru' },
-          { type: 'deer', name: 'Фигура «Золотой олень с подсветкой»', url: 'https://lemanapro.ru' }
+          { type: 'ball', name: 'Набор елочных шаров KREAFORTA ø8 см шампань 12 шт.', url: 'https://lemanapro.ru/product/nabor-elochnyh-sharov-kreaforta-8-sm-shampan-12-sht-89420515/', sku: '89420515' },
+          { type: 'ball', name: 'Набор елочных шаров KREAFORTA ø6 см золотой 18 шт.', url: 'https://lemanapro.ru/product/nabor-elochnyh-sharov-kreaforta-6-sm-zolotoy-18-sht-89420552/', sku: '89420552' },
+          { type: 'toy', name: 'Елочная игрушка KREAFORTA Самолет 6x6.1 см шампань', url: 'https://lemanapro.ru/product/elochnaya-igrushka-kreaforta-samolet-6x61-sm-shampan-89470922/', sku: '89470922' },
+          { type: 'toy', name: 'Елочная игрушка Лошадь-качалка KREAFORTA 12x14.2 см белый/золотистый', url: 'https://lemanapro.ru/product/elochnaya-igrushka-loshad-kachalka-kreaforta-12x142-sm-belyy-zolotistyy-89471030/', sku: '89471030' },
+          { type: 'icicle', name: 'Набор елочных игрушек Сосулька KREAFORTA 2x11 см золотой 12 шт.', url: 'https://lemanapro.ru/product/nabor-elochnyh-igrushek-sosulka-kreaforta-2x11-sm-zolotoy-12-sht-89467779/', sku: '89467779' },
+          { type: 'icicle', name: 'Ветка декоративная KREAFORTA Сосульки 60 см золотой', url: 'https://lemanapro.ru/product/vetka-dekorativnaya-kreaforta-sosulki-60-sm-zolotoy-89420388/', sku: '89420388' },
+          { type: 'figurine', name: 'Елочная игрушка Ключик KREAFORTA 14.5x4.8 см золотой', url: 'https://lemanapro.ru/product/elochnaya-igrushka-klyuchik-kreaforta-145x48-sm-zolotoy-89467767/', sku: '89467767' },
+          { type: 'figurine', name: 'Украшение декоративное KREAFORTA Бабочка 10 см золото', url: 'https://lemanapro.ru/product/ukrashenie-dekorativnoe-kreaforta-babochka-10-sm-zoloto-89420724/', sku: '89420724' },
+          { type: 'star', name: 'Декоративная макушка KREAFORTA Звезда h31 см золотой', url: 'https://lemanapro.ru/product/dekorativnaya-makushka-kreaforta-zvezda-h31-sm-zolotoy-89420768/', sku: '89420768' },
+          { type: 'star', name: 'Декоративная макушка KREAFORTA Звезда h25 см шампань', url: 'https://lemanapro.ru/product/dekorativnaya-makushka-kreaforta-zvezda-h25-sm-shampan-89420771/', sku: '89420771' },
+          { type: 'santa', name: 'Фигура декоративная KREAFORTA Щелкунчик 80 см красный', url: 'https://lemanapro.ru/product/figura-dekorativnaya-kreaforta-shchelkunchik-80-sm-krasnyy-89420500/', sku: '89420500' },
+          { type: 'deer', name: 'Елочная игрушка «Олень» 10 см глиттер золотой', url: 'https://lemanapro.ru/product/elochnaya-igrushka-olen-10-sm-glitter-zolotoy-85156528/', sku: '85156528' }
         ]
       }
     };
@@ -1776,27 +1838,58 @@
       });
     }
 
+    // Группировка товарных ссылок по типу видимой игрушки (слоты палитр).
+    const PRODUCT_GROUPS = [
+      { type: 'ball', label: 'Шар' },
+      { type: 'toy', label: 'Игрушка' },
+      { type: 'icicle', label: 'Сосулька' },
+      { type: 'figurine', label: 'Фигурка' },
+      { type: 'star', label: 'Звезда' },
+      { type: 'santa', label: 'Дед Мороз' },
+      { type: 'deer', label: 'Олень' }
+    ];
+
     function renderProducts() {
       const col = COLLECTIONS[currentCollectionKey];
       collectionCatalogLinkEl.href = col.catalogUrl;
       productsList.innerHTML = '';
 
-      col.products.forEach(prod => {
-        const card = document.createElement('a');
-        card.className = 'product-card';
-        card.href = prod.url;
-        card.target = '_blank';
-        card.rel = 'noopener';
-        card.innerHTML = `
-          <div class="product-top">
-            ${getItemSVG(prod.type, currentCollectionKey, 34)}
-            <div class="product-name">${prod.name}</div>
-          </div>
-          <div class="product-bottom">
-            <span class="product-buy">В каталог</span>
-          </div>
-        `;
-        productsList.appendChild(card);
+      PRODUCT_GROUPS.forEach(group => {
+        const items = col.products.filter(p => p.type === group.type);
+        if (!items.length) return;
+
+        const section = document.createElement('div');
+        section.className = 'product-group';
+
+        const title = document.createElement('div');
+        title.className = 'product-group-title';
+        title.textContent = group.label;
+        section.appendChild(title);
+
+        const cards = document.createElement('div');
+        cards.className = 'product-cards';
+
+        items.forEach(prod => {
+          const card = document.createElement('a');
+          card.className = 'product-card';
+          card.href = prod.url;
+          card.target = '_blank';
+          card.rel = 'noopener';
+          card.innerHTML = `
+            <div class="product-top">
+              ${getItemSVG(prod.type, currentCollectionKey, 34)}
+              <div class="product-name">${prod.name}</div>
+            </div>
+            <div class="product-bottom">
+              <span class="product-sku">Арт. ${prod.sku}</span>
+              <span class="product-buy">В каталог</span>
+            </div>
+          `;
+          cards.appendChild(card);
+        });
+
+        section.appendChild(cards);
+        productsList.appendChild(section);
       });
     }
 
