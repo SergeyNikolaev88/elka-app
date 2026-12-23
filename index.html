@@ -34,12 +34,14 @@
       min-height: 100vh;
     }
 
-    /* Фиксированная шапка неизменного размера; фон на всю ширину */
+    /* Фиксированная шапка зажата в центральную колонку контента (520px) */
     header {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
+      max-width: 520px;
+      margin: 0 auto;
       height: var(--header-h);
       background: var(--card);
       border-bottom: 1px solid var(--border);
@@ -280,34 +282,6 @@
       margin: 0 auto;
     }
 
-    .density-group {
-      display: inline-flex;
-      align-items: center;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      overflow: hidden;
-    }
-
-    .btn-density {
-      width: 28px;
-      height: 28px;
-      border: none;
-      background: #fff;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .btn-density:active { background: #f0f2f5; }
-
-    .density-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      padding: 0 4px;
-    }
-
     .hint-text {
       font-size: 12px;
       color: var(--muted);
@@ -459,6 +433,43 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* Неторопливый падающий снег поверх страницы (не мешает кликам) */
+    .snowflake {
+      position: fixed;
+      top: -6vh;
+      color: #fff;
+      pointer-events: none;
+      z-index: 1000;
+      text-shadow: 0 0 4px rgba(255, 255, 255, 0.35);
+      animation-name: snow-fall, snow-sway;
+      animation-timing-function: linear, ease-in-out;
+      animation-iteration-count: infinite, infinite;
+    }
+
+    @keyframes snow-fall {
+      from {
+        transform: translate(0, 0) rotate(0deg);
+      }
+      to {
+        transform: translate(var(--drift, 20px), 112vh) rotate(240deg);
+      }
+    }
+
+    @keyframes snow-sway {
+      0%, 100% {
+        margin-left: -14px;
+      }
+      50% {
+        margin-left: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snowflake {
+        display: none;
+      }
+    }
+
     /* Модальное окно открытки */
     .modal-backdrop {
       position: fixed;
@@ -517,6 +528,55 @@
       display: block;
     }
 
+    /* Текст шаринга: на мобильном скрыт (работает кнопка), на десктопе выводится сразу */
+    .share-text-box {
+      display: none;
+    }
+
+    /* Десктоп: широкая карточка, открытка слева, текст и кнопки справа */
+    @media (min-width: 521px) {
+      .modal-card {
+        max-width: 680px;
+      }
+      .modal-body {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .postcard-preview {
+        flex: 1 1 55%;
+        max-height: 420px;
+        min-width: 0;
+      }
+      .modal-side {
+        flex: 1 1 45%;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .share-text-box {
+        display: block;
+        background: #f7f9f6;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 11px 12px;
+        font-size: 13px;
+        line-height: 1.45;
+        white-space: pre-line;
+        color: var(--text);
+        cursor: pointer;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      #btnCopyShareLink {
+        display: none;
+      }
+      .modal-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .modal-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -572,6 +632,12 @@
     /* На десктопе пилюле коллекции не нужен мобильный лимит ширины */
     @media (min-width: 521px) {
       .active-col-pill { max-width: none; }
+      /* Бар и чипы — та же центральная колонка 520px; чипы переносятся строками */
+      .collections-bar {
+        max-width: 520px;
+        margin: 0 auto;
+        flex-wrap: wrap;
+      }
     }
   </style>
 </head>
@@ -580,12 +646,14 @@
   <header>
     <div class="header-inner">
       <div class="brand">
-        <!-- Фирменный логотип Лемана ПРО -->
-        <svg class="lemana-logo" viewBox="0 0 112 52" xmlns="http://w3.org" aria-label="Лемана ПРО">
-          <polygon points="56,3 39,17 39,31 46,31 46,20 56,11" fill="#FFD200"/>
-          <polygon points="56,3 73,17 73,31 39,31 39,25 66,25 66,20 56,11" fill="#B68400"/>
-          <text x="56" y="41" text-anchor="middle" fill="#232323" font-family="Arial Black, Montserrat, sans-serif" font-weight="900" font-size="11.5" letter-spacing="0.4">ЛЕМАНА</text>
-          <text x="56" y="50.5" text-anchor="middle" fill="#FFD200" font-family="Arial Black, Montserrat, sans-serif" font-weight="900" font-size="10.5" letter-spacing="0.8">ПРО</text>
+        <!-- Фирменный логотип Лемана ПРО (официальный SVG с lemanapro.ru) -->
+        <svg class="lemana-logo" width="72" height="56" viewBox="0 0 72 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Лемана ПРО">
+          <path d="M36.8482 45.0031H31.7582L35.1373 48.3329H36.8482C37.3302 48.3329 37.7221 48.725 37.7221 49.2068C37.7221 49.6886 37.33 50.0801 36.8482 50.0801H35.1373V48.3329H31.814V55.0005H35.1373V53.4036H36.8482C39.163 53.4036 41.0458 51.5209 41.0458 49.2068C41.0458 46.8928 39.163 45.0031 36.8482 45.0031ZM47.3181 44.78C44.3547 44.78 41.9431 47.1916 41.9431 50.155C41.9431 53.1184 44.3547 55.53 47.3181 55.53C50.2814 55.53 52.6931 53.1184 52.6931 50.155C52.6931 47.1916 50.2814 44.78 47.3181 44.78ZM47.3181 52.2063C46.1853 52.2063 45.2667 51.2845 45.2667 50.155C45.2667 49.0255 46.1853 48.1037 47.3181 48.1037C48.4508 48.1037 49.3694 49.0255 49.3694 50.155C49.3694 51.2845 48.4508 52.2063 47.3181 52.2063ZM30.0416 45.0031V55.0005H26.7208V47.803H23.3208V55.0005H20V45.0031H30.0416Z" fill="#fdc300"></path>
+          <path d="M59.3674 32.0045V42.0023H55.9196V38.2736H52.6114V42.0023H49.1616V32.0045H52.6114V35.4502H55.9196V32.0045H59.3674ZM3.47468 32.0037L3.34384 35.945C3.32572 36.5751 3.28345 37.1508 3.21904 37.656C3.15462 38.1492 3.03787 38.5437 2.86879 38.8295C2.65944 39.1818 2.31121 39.2945 1.80395 39.1858L1.5 39.1214V41.9757L1.58656 41.9979C1.85226 42.0643 2.1079 42.1106 2.34543 42.1408C2.58094 42.169 2.8084 42.1831 3.01775 42.1831C3.71019 42.1831 4.2879 42.0241 4.73074 41.7141C5.17158 41.4041 5.51579 41.0116 5.75734 40.4379C5.99486 39.8743 6.16395 39.1939 6.26258 38.4149C6.36121 37.6419 6.42563 36.7703 6.45381 35.8263L6.484 34.7936H8.51102V41.9999H11.9853V32.0037H3.47468ZM16.952 39.2965V38.1536H21.6174V35.7103H16.952V34.7071H22.1896V32.0045H13.4972V41.9991H22.3712V39.2965H16.952ZM33.0419 32.0043L30.0564 35.3506L27.0708 32.0043H23.4282V42.0001H26.8808V37.2701H26.9033L26.913 37.2798L30.0467 40.3555L33.2191 37.2379L33.2223 37.2444V37.2862L33.232 42.0001H36.6813V32.0043H33.0419ZM60.5252 36.7291V42.0001H63.8135V36.7291C63.8135 35.8047 64.5833 35.0511 65.5076 35.0511C66.4319 35.0511 67.1888 35.8047 67.1888 36.7291V38.6872H63.8522L67.1179 42.0001H70.5061V36.7291C70.5061 33.9754 68.2613 31.737 65.5076 31.737C62.7571 31.737 60.5252 33.9754 60.5252 36.7291ZM42.8392 31.737C40.0856 31.737 37.8407 33.9754 37.8407 36.7291V42.0001H41.2289L44.4947 38.6872H41.158V36.7291C41.158 35.8047 41.9117 35.0511 42.8392 35.0511C43.7668 35.0511 44.5333 35.8047 44.5333 36.7291V42.0001H47.8216V36.7291C47.8216 33.9754 45.5897 31.737 42.8392 31.737Z" fill="#21282b"></path>
+          <path d="M41.1247 5.17859L36.9501 11.19L40.7269 14.9211V20.7547H32.6301L31.2715 26.9992H48V11.9766L41.1247 5.17859Z" fill="#bf8900"></path>
+          <path d="M31.2715 20.7534V26.9979L32.6304 20.7534H31.2715Z" fill="#815f00"></path>
+          <path d="M35.9991 10.2466L41.1246 5.17859L36.9485 11.1853L35.9991 10.2466Z" fill="#815f00"></path>
+          <path d="M36.0009 0.109989L24 11.976V26.9984H31.2733V20.7539V14.9202L36.0009 10.2457L41.1263 5.17796L36.0009 0.109989Z" fill="#fdc300"></path>
         </svg>
         <span class="brand-title">Наряди ёлку</span>
       </div>
@@ -666,13 +734,8 @@
     </div>
   </div>
 
-  <!-- Компактная строка плотности и очистки -->
+  <!-- Строка подсказки и очистки -->
   <div class="sub-controls">
-    <div class="density-group" title="Плотность игрушек для кнопки «Мне повезет»">
-      <button type="button" class="btn-density" id="btnMinus" aria-label="Меньше игрушек">−</button>
-      <span class="density-label" id="densityText">14 шт.</span>
-      <button type="button" class="btn-density" id="btnPlus" aria-label="Больше игрушек">+</button>
-    </div>
     <span class="hint-text">Тяните на ёлку • Клик — снять • <span class="clear-link" id="btnClear">Снять всё</span></span>
   </div>
 
@@ -694,10 +757,15 @@
         <h4>Ваша новогодняя открытка</h4>
         <button type="button" class="modal-close" id="closeShareModal">✕</button>
       </div>
-      <img class="postcard-preview" id="postcardPreview" alt="Открытка с ёлкой" />
-      <div class="modal-actions">
-        <button type="button" class="btn-modal btn-modal-secondary" id="btnCopyShareLink">Скопировать ссылку</button>
-        <a class="btn-modal btn-modal-primary" id="btnDownloadPostcard" download="elka-lemanapro.png">Скачать фото</a>
+      <div class="modal-body">
+        <img class="postcard-preview" id="postcardPreview" alt="Открытка с ёлкой" />
+        <div class="modal-side">
+          <div class="share-text-box" id="shareTextBox" title="Нажмите, чтобы скопировать текст"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn-modal btn-modal-secondary" id="btnCopyShareLink">Скопировать ссылку</button>
+            <a class="btn-modal btn-modal-primary" id="btnDownloadPostcard" download="elka-lemanapro.png">Скачать фото</a>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1694,23 +1762,23 @@
     }
 
     const LEFT_ITEMS = [
-      { id: 'ball', label: 'Шар', isUnderTree: false, size: 28 },
-      { id: 'toy', label: 'Игрушка', isUnderTree: false, size: 28 },
-      { id: 'icicle', label: 'Сосулька', isUnderTree: false, size: 30 },
-      { id: 'santa', label: 'Дед Мороз', isUnderTree: true, size: 56 }
+        { id: 'ball', label: 'Шар', isUnderTree: false, size: 35 },
+        { id: 'toy', label: 'Игрушка', isUnderTree: false, size: 35 },
+        { id: 'icicle', label: 'Сосулька', isUnderTree: false, size: 38 },
+        { id: 'santa', label: 'Дед Мороз', isUnderTree: true, size: 70 }
     ];
 
     const RIGHT_ITEMS = [
-      { id: 'star', label: 'Звезда', isUnderTree: false, size: 36 },
-      { id: 'figurine', label: 'Фигурка', isUnderTree: false, size: 30 },
-      { id: 'deer', label: 'Олень', isUnderTree: true, size: 56 }
+        { id: 'star', label: 'Звезда', isUnderTree: false, size: 45 },
+        { id: 'figurine', label: 'Фигурка', isUnderTree: false, size: 38 },
+        { id: 'deer', label: 'Олень', isUnderTree: true, size: 70 }
     ];
 
     const ALL_ITEM_TYPES = [...LEFT_ITEMS, ...RIGHT_ITEMS];
 
     let currentCollectionKey = 'christmas_stories';
     let placedItems = [];
-    let luckyDensity = 14;
+    const luckyDensity = 14;
     let nextId = 1;
 
     const stage = document.getElementById('treeStage');
@@ -1718,7 +1786,6 @@
     const leftPalette = document.getElementById('leftPalette');
     const rightPalette = document.getElementById('rightPalette');
     const productsList = document.getElementById('productsList');
-    const densityTextEl = document.getElementById('densityText');
     const activeCollectionBadgeEl = document.getElementById('activeCollectionBadge');
     const productsColTitleEl = document.getElementById('productsColTitle');
     const collectionCatalogLinkEl = document.getElementById('collectionCatalogLink');
@@ -1817,23 +1884,12 @@
           item.type, currentCollectionKey, meta.size,
           isOrn ? (item.ornIdx !== undefined ? item.ornIdx : ORNAMENT_INDEX[item.type]) : undefined
         );
-        if (isOrn) {
-          // Клик по орнаменту — следующий дизайн round-robin, позиция сохраняется.
-          el.title = 'Нажмите, чтобы сменить игрушку';
-          el.onclick = (e) => {
-            e.stopPropagation();
-            const cur = item.ornIdx !== undefined ? item.ornIdx : ORNAMENT_INDEX[item.type];
-            item.ornIdx = (cur + 1) % 5;
-            renderPlacedItems();
-          };
-        } else {
-          el.title = 'Нажмите, чтобы снять';
-          el.onclick = (e) => {
-            e.stopPropagation();
-            placedItems = placedItems.filter(p => p.id !== item.id);
-            renderPlacedItems();
-          };
-        }
+        el.title = 'Нажмите, чтобы снять';
+        el.onclick = (e) => {
+          e.stopPropagation();
+          placedItems = placedItems.filter(p => p.id !== item.id);
+          renderPlacedItems();
+        };
         stage.appendChild(el);
       });
     }
@@ -1943,16 +1999,6 @@
       });
     }
 
-    document.getElementById('btnMinus').onclick = () => {
-      luckyDensity = Math.max(6, luckyDensity - 3);
-      densityTextEl.textContent = `${luckyDensity} шт.`;
-    };
-
-    document.getElementById('btnPlus').onclick = () => {
-      luckyDensity = Math.min(28, luckyDensity + 3);
-      densityTextEl.textContent = `${luckyDensity} шт.`;
-    };
-
     document.getElementById('btnLucky').onclick = () => {
       const keys = Object.keys(COLLECTIONS);
       const otherKeys = keys.filter(k => k !== currentCollectionKey);
@@ -1976,9 +2022,18 @@
         });
       }
 
-      const underType = Math.random() > 0.5 ? 'santa' : 'deer';
-      const underX = Math.random() > 0.5 ? 29 : 71;
-      placedItems.push({ id: nextId++, type: underType, x: underX, y: 87 });
+      // Под ёлкой — 2-3 фигуры (Дед Мороз и Олень): случайное количество, типы и порядок
+      const figureTypes = ['santa', 'deer'];
+      const underCount = 2 + Math.floor(Math.random() * 2); // 2 или 3
+      const underXs = underCount === 2 ? [32, 68] : [24, 50, 76];
+      const shuffledFigures = figureTypes
+        .map(t => ({ t, r: Math.random() }))
+        .sort((a, b) => a.r - b.r)
+        .map(o => o.t);
+      for (let i = 0; i < underCount; i++) {
+        const type = i < 2 ? shuffledFigures[i] : shuffledFigures[Math.floor(Math.random() * 2)];
+        placedItems.push({ id: nextId++, type, x: underXs[i], y: 87 });
+      }
 
       selectCollection(randomKey);
       showToast(`Коллекция «${COLLECTIONS[randomKey].title}»!`);
@@ -2081,71 +2136,96 @@
       ctx.restore();
     }
 
+    // Официальный логотип Лемана ПРО (SVG из шапки) в виде Image для canvas
+    let _lemanaLogoImg = null;
+    function getLemanaLogoImage() {
+      if (_lemanaLogoImg !== null) return Promise.resolve(_lemanaLogoImg);
+      const logoSvg = document.querySelector('svg.lemana-logo');
+      if (!logoSvg) return Promise.resolve(null);
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(new Blob([logoSvg.outerHTML], { type: 'image/svg+xml' }));
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          _lemanaLogoImg = img;
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(null);
+        };
+        img.src = url;
+      });
+    }
+
     async function renderPostcard() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 800;
-      canvas.height = 980;
-      const ctx = canvas.getContext('2d');
+      // Сцена рисуется в полном размере 800x980, затем кадрируется по ёлке и фигурам
+      const full = document.createElement('canvas');
+      full.width = 800;
+      full.height = 980;
+      const fctx = full.getContext('2d');
 
       // Фон
-      const grad = ctx.createRadialGradient(400, 240, 40, 400, 450, 620);
+      const grad = fctx.createRadialGradient(400, 240, 40, 400, 450, 620);
       grad.addColorStop(0, '#24463b');
       grad.addColorStop(1, '#0d1d18');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 800, 980);
+      fctx.fillStyle = grad;
+      fctx.fillRect(0, 0, 800, 980);
 
       // Снежинки
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-      [[190, 140], [600, 120], [560, 230], [210, 290], [610, 420], [180, 520]].forEach(([sx, sy]) => {
-        ctx.beginPath();
-        ctx.arc(sx, sy, 4, 0, Math.PI * 2);
-        ctx.fill();
+      fctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      [[190, 140], [600, 120], [560, 230], [210, 290], [610, 420], [180, 520]].forEach(([dx, dy]) => {
+        fctx.beginPath();
+        fctx.arc(dx, dy, 4, 0, Math.PI * 2);
+        fctx.fill();
       });
 
       // Ёлка
-      drawTreeOnCanvas(ctx);
+      drawTreeOnCanvas(fctx);
 
       // Игрушки и фигуры
       for (const item of placedItems) {
         const meta = ALL_ITEM_TYPES.find(t => t.id === item.type);
         const px = (item.x / 100) * 800;
         const py = (item.y / 100) * 920;
-        await drawOrnamentOnCanvas(ctx, item, px, py, meta.size, currentCollectionKey);
+        await drawOrnamentOnCanvas(fctx, item, px, py, meta.size, currentCollectionKey);
       }
 
-      // Нижняя плашка с логотипом и названием коллекции
+      // Кадр: бока — по краям ёлки и крайних игрушек, сверху — над звездой,
+      // снизу — под фигурами и низом ствола (ствол 834, фигуры до ~850)
+      const cropX = 150, cropY = 56, cropW = 500, cropH = 802;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = cropW;
+      canvas.height = cropH + 80;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(full, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+      // Нижняя плашка с логотипом и названием коллекции — отдельной полосой под кадром
       const col = COLLECTIONS[currentCollectionKey];
+      const y0 = cropH;
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 900, 800, 80);
+      ctx.fillRect(0, y0, cropW, 80);
 
-      // Мини-домик Лемана ПРО
-      ctx.fillStyle = '#FFD200';
-      ctx.beginPath();
-      ctx.moveTo(46, 916);
-      ctx.lineTo(28, 932);
-      ctx.lineTo(28, 950);
-      ctx.lineTo(36, 950);
-      ctx.lineTo(36, 936);
-      ctx.lineTo(46, 926);
-      ctx.closePath();
-      ctx.fill();
+      // Официальный логотип Лемана ПРО (тот же SVG, что в шапке)
+      const logoImg = await getLemanaLogoImage();
+      const textX = 91;
+      if (logoImg) {
+        const logoH = 44;
+        const logoW = Math.round(logoH * 72 / 56);
+        ctx.drawImage(logoImg, 20, y0 + 18, logoW, logoH);
+      }
 
-      ctx.fillStyle = '#B68400';
-      ctx.beginPath();
-      ctx.moveTo(46, 916);
-      ctx.lineTo(64, 932);
-      ctx.lineTo(64, 950);
-      ctx.lineTo(28, 950);
-      ctx.lineTo(28, 943);
-      ctx.lineTo(56, 943);
-      ctx.lineTo(56, 936);
-      ctx.lineTo(46, 926);
-      ctx.closePath();
-      ctx.fill();
-
+      // Подпись: подбираем размер шрифта, чтобы влезла в ширину кадра
       ctx.fillStyle = '#1c242b';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText(`Лемана ПРО • «${col.title}»`, 82, 948);
+      const label = `Лемана ПРО • «${col.title}»`;
+      let fontSize = 24;
+      ctx.font = `bold ${fontSize}px sans-serif`;
+      while (fontSize > 12 && textX + ctx.measureText(label).width > cropW - 12) {
+        fontSize -= 1;
+        ctx.font = `bold ${fontSize}px sans-serif`;
+      }
+      ctx.fillText(label, textX, y0 + 48);
 
       const dataUrl = canvas.toDataURL('image/png');
       const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
@@ -2174,10 +2254,16 @@
       }
     }
 
+    const APP_URL = 'https://наряди-елку.рф';
+
+    function buildShareText(col) {
+      return `🎄 Моя ёлка в стиле «${col.title}» в Лемана ПРО!\n${col.catalogUrl}\nНаряди свою ёлку на ${APP_URL}`;
+    }
+
     document.getElementById('btnShare').onclick = async () => {
       const col = COLLECTIONS[currentCollectionKey];
-      const shareCaption = `🎄 Моя ёлка в стиле «${col.title}» в Лемана ПРО!`;
-      const fullCopyText = `${shareCaption}\n${col.catalogUrl}`;
+      const shareCaption = buildShareText(col);
+      const fullCopyText = shareCaption;
 
       const postcard = await renderPostcard();
 
@@ -2209,16 +2295,21 @@
       await copyToClipboard(fullCopyText);
       postcardPreview.src = postcard.dataUrl;
       btnDownloadPostcard.href = postcard.dataUrl;
+      document.getElementById('shareTextBox').textContent = fullCopyText;
       shareModal.classList.add('open');
       showToast('Ссылка на коллекцию скопирована!');
     };
 
-    document.getElementById('btnCopyShareLink').onclick = async () => {
+    async function copyShareTextToClipboard() {
       const col = COLLECTIONS[currentCollectionKey];
-      const fullCopyText = `🎄 Моя ёлка в стиле «${col.title}» в Лемана ПРО!\n${col.catalogUrl}`;
+      const fullCopyText = buildShareText(col);
       const ok = await copyToClipboard(fullCopyText);
-      showToast(ok ? 'Ссылка на коллекцию скопирована!' : col.catalogUrl);
-    };
+      showToast(ok ? 'Текст с ссылкой скопирован!' : col.catalogUrl);
+    }
+
+    document.getElementById('btnCopyShareLink').onclick = copyShareTextToClipboard;
+    // Десктоп: клик по выведенному тексту копирует его
+    document.getElementById('shareTextBox').onclick = copyShareTextToClipboard;
 
     document.getElementById('closeShareModal').onclick = () => {
       shareModal.classList.remove('open');
@@ -2238,6 +2329,24 @@
 
     // Инициализация
     selectCollection(currentCollectionKey);
+
+    // Снежинки: 45 шт., медленное падение с покачиванием; отрицательная задержка — снег идёт сразу
+    (function initSnow() {
+      for (let i = 0; i < 45; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.textContent = '❄';
+        flake.style.left = Math.random() * 100 + 'vw';
+        flake.style.fontSize = (9 + Math.random() * 10).toFixed(1) + 'px';
+        flake.style.opacity = (0.45 + Math.random() * 0.45).toFixed(2);
+        flake.style.animationDuration =
+          (11 + Math.random() * 9).toFixed(1) + 's, ' + (3.5 + Math.random() * 3).toFixed(1) + 's';
+        flake.style.animationDelay =
+          (-Math.random() * 20).toFixed(1) + 's, ' + (-Math.random() * 6.5).toFixed(1) + 's';
+        flake.style.setProperty('--drift', (Math.random() * 70 - 35).toFixed(0) + 'px');
+        document.body.appendChild(flake);
+      }
+    })();
   </script>
 </body>
 </html>
