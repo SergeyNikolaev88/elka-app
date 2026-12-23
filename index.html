@@ -2275,7 +2275,6 @@
               await navigator.share({
                 title: 'Наряди ёлку — Лемана ПРО',
                 text: shareCaption,
-                url: col.catalogUrl,
                 files: [file]
               });
               return;
@@ -2283,8 +2282,7 @@
           }
           await navigator.share({
             title: 'Наряди ёлку — Лемана ПРО',
-            text: shareCaption,
-            url: col.catalogUrl
+            text: shareCaption
           });
           return;
         } catch (err) {
