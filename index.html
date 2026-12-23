@@ -198,6 +198,13 @@
       box-shadow: 0 4px 12px rgba(104, 184, 23, 0.45);
     }
 
+    /* Кнопка «Поделиться» блокируется на время генерации открытки */
+    .stage-corner-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+      transform: none;
+    }
+
     /* Компактные боковые панели с игрушками строго посередине по вертикали */
     .side-palette {
       position: absolute;
@@ -763,7 +770,7 @@
           <div class="share-text-box" id="shareTextBox" title="Нажмите, чтобы скопировать текст"></div>
           <div class="modal-actions">
             <button type="button" class="btn-modal btn-modal-secondary" id="btnCopyShareLink">Скопировать ссылку</button>
-            <a class="btn-modal btn-modal-primary" id="btnDownloadPostcard" download="elka-lemanapro.png">Скачать фото</a>
+            <a class="btn-modal btn-modal-primary" id="btnDownloadPostcard" download="elka-lemanapro.jpg">Скачать фото</a>
           </div>
         </div>
       </div>
@@ -1893,6 +1900,7 @@
         stage.appendChild(el);
       });
       preloadPostcardImages();
+      schedulePostcardPreGeneration();
     }
 
     // Группировка товарных ссылок по типу видимой игрушки (слоты палитр).
@@ -2218,76 +2226,82 @@
 
     async function renderPostcard() {
       await preloadPostcardImages();
-      // Сцена рисуется в полном размере 800x980, затем кадрируется по ёлке и фигурам
-      const full = document.createElement('canvas');
-      full.width = 800;
-      full.height = 980;
-      const fctx = full.getContext('2d');
 
-      // Фон
-      const grad = fctx.createRadialGradient(400, 240, 40, 400, 450, 620);
+      // Итоговое разрешение фиксированное (1080x1350), без умножения на
+      // devicePixelRatio — достаточно для мессенджеров и соцсетей, а объём
+      // пикселей в разы меньше гигантского холста. Пропорция ровно 4:5:
+      // Telegram/MAX показывают превью без вертикальной подрезки.
+      const cropX = 47, cropY = 56, cropW = 706, cropH = 802;
+      const OUT_W = 1080, OUT_H = 1350;
+      const F = OUT_W / cropW;
+      const imgH = Math.round(cropH * F);
+      const plateH = OUT_H - imgH;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = OUT_W;
+      canvas.height = OUT_H;
+      const ctx = canvas.getContext('2d');
+
+      // Сцена: логические координаты 800x980 нативно маппятся в кадр
+      // 1080x~1227 (без промежуточного холста и повторного масштабирования)
+      ctx.setTransform(F, 0, 0, F, -cropX * F, -cropY * F);
+
+      // Фон (непрозрачный — JPEG не хранит альфу)
+      const grad = ctx.createRadialGradient(400, 240, 40, 400, 450, 620);
       grad.addColorStop(0, '#24463b');
       grad.addColorStop(1, '#0d1d18');
-      fctx.fillStyle = grad;
-      fctx.fillRect(0, 0, 800, 980);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 800, 980);
 
       // Снежинки
-      fctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
       [[190, 140], [600, 120], [560, 230], [210, 290], [610, 420], [180, 520]].forEach(([dx, dy]) => {
-        fctx.beginPath();
-        fctx.arc(dx, dy, 4, 0, Math.PI * 2);
-        fctx.fill();
+        ctx.beginPath();
+        ctx.arc(dx, dy, 4, 0, Math.PI * 2);
+        ctx.fill();
       });
 
       // Ёлка
-      drawTreeOnCanvas(fctx);
+      drawTreeOnCanvas(ctx);
 
       // Игрушки и фигуры
       for (const item of placedItems) {
         const meta = ALL_ITEM_TYPES.find(t => t.id === item.type);
         const px = (item.x / 100) * 800;
         const py = (item.y / 100) * 920;
-        await drawOrnamentOnCanvas(fctx, item, px, py, meta.size, currentCollectionKey);
+        await drawOrnamentOnCanvas(ctx, item, px, py, meta.size, currentCollectionKey);
       }
 
-      // Кадр: бока — с запасом вокруг широкой ёлки (116..684) и крайних игрушек,
-      // сверху — над звездой, снизу — под фигурами и низом ствола (ствол 834, фигуры до ~850).
-      // 706x882 — ровно 4:5: Telegram/MAX показывают превью без вертикальной подрезки.
-      const cropX = 47, cropY = 56, cropW = 706, cropH = 802;
-
-      const canvas = document.createElement('canvas');
-      canvas.width = cropW;
-      canvas.height = cropH + 80;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(full, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
 
       // Нижняя плашка с логотипом и названием коллекции — отдельной полосой под кадром
       const col = COLLECTIONS[currentCollectionKey];
-      const y0 = cropH;
+      const y0 = imgH;
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, y0, cropW, 80);
+      ctx.fillRect(0, y0, OUT_W, plateH);
 
       // Официальный логотип Лемана ПРО (тот же SVG, что в шапке)
       const logoImg = await getLemanaLogoImage();
-      const textX = 91;
+      const textX = Math.round(91 * F);
       if (logoImg) {
-        const logoH = 44;
-        const logoW = Math.round(logoH * 72 / 56);
-        ctx.drawImage(logoImg, 20, y0 + 18, logoW, logoH);
+        const logoH = 44 * F;
+        const logoW = logoH * 72 / 56;
+        ctx.drawImage(logoImg, 20 * F, y0 + 18 * F, logoW, logoH);
       }
 
       // Подпись: подбираем размер шрифта, чтобы влезла в ширину кадра
       ctx.fillStyle = '#1c242b';
       const label = `Лемана ПРО • «${col.title}»`;
-      let fontSize = 24;
+      let fontSize = 24 * F;
       ctx.font = `bold ${fontSize}px sans-serif`;
-      while (fontSize > 12 && textX + ctx.measureText(label).width > cropW - 12) {
+      while (fontSize > 12 * F && textX + ctx.measureText(label).width > OUT_W - 12 * F) {
         fontSize -= 1;
         ctx.font = `bold ${fontSize}px sans-serif`;
       }
-      ctx.fillText(label, textX, y0 + 48);
+      ctx.fillText(label, textX, y0 + 48 * F);
 
-      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      // JPEG 0.9: кодируется в разы быстрее PNG при том же визуальном качестве
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.9));
       return { blob };
     }
 
@@ -2319,54 +2333,100 @@
       return `🎄 Моя ёлка в стиле «${col.title}» в Лемана ПРО!\n${col.catalogUrl}\nПодбери свою коллекцию на ${APP_URL}`;
     }
 
-    // Защита от повторных тапов и текущий blob-URL открытки (отзывается при новой генерации)
+    // Защита от повторных тапов, текущий blob-URL открытки (отзывается при новой
+    // генерации) и кэш фоновой предгенерации
     let _shareInFlight = false;
     let _postcardUrl = null;
+    let _preGenTimer = null;
+    let _preGenBlob = null;
+    let _preGenDirty = true;
+
+    // Фоновая предгенерация: через 500мс после последнего изменения ёлки открытка
+    // собирается заранее, чтобы при тапе на «Поделиться» blob был готов сразу
+    // (не тратится пользовательский жест — Transient Activation не протухает)
+    function schedulePostcardPreGeneration() {
+      _preGenDirty = true;
+      clearTimeout(_preGenTimer);
+      _preGenTimer = setTimeout(async () => {
+        try {
+          const pc = await renderPostcard();
+          if (pc && pc.blob) {
+            _preGenBlob = pc.blob;
+            _preGenDirty = false;
+          }
+        } catch (e) {
+          // Тихо: при тапе на «Поделиться» открытка соберётся заново
+        }
+      }, 500);
+    }
+
+    // Фолбэк: копируем текст и показываем десктопную модалку с открыткой
+    async function openShareModalFallback(shareCaption, blob) {
+      await copyToClipboard(shareCaption);
+      if (_postcardUrl) URL.revokeObjectURL(_postcardUrl);
+      _postcardUrl = URL.createObjectURL(blob);
+      postcardPreview.src = _postcardUrl;
+      btnDownloadPostcard.href = _postcardUrl;
+      document.getElementById('shareTextBox').textContent = shareCaption;
+      shareModal.classList.add('open');
+      showToast('Ссылка на коллекцию скопирована!');
+    }
 
     document.getElementById('btnShare').onclick = async () => {
       if (_shareInFlight) return;
       _shareInFlight = true;
-      showToast('Готовим открытку…');
+      const shareBtn = document.getElementById('btnShare');
+      shareBtn.disabled = true;
+      const t0 = performance.now();
       try {
         const col = COLLECTIONS[currentCollectionKey];
         const shareCaption = buildShareText(col);
-        const fullCopyText = shareCaption;
 
-        const postcard = await renderPostcard();
+        // Готовый кэш предгенерации — мгновенно; иначе собираем сейчас
+        let blob;
+        if (_preGenBlob && !_preGenDirty) {
+          blob = _preGenBlob;
+        } else {
+          showToast('Готовим открытку…');
+          const postcard = await renderPostcard();
+          blob = postcard.blob;
+          _preGenBlob = blob;
+          _preGenDirty = false;
+        }
+        const genMs = performance.now() - t0;
 
-        if (navigator.share) {
+        if (blob && navigator.share) {
+          const file = new File([blob], 'elka-lemanapro.jpg', { type: 'image/jpeg' });
+          if (!navigator.canShare || !navigator.canShare({ files: [file] })) {
+            // Устройство не умеет шарить файлы — сразу модалка с открыткой
+            await openShareModalFallback(shareCaption, blob);
+            return;
+          }
           try {
-            if (postcard.blob) {
-              const file = new File([postcard.blob], 'elka-lemanapro.png', { type: 'image/png' });
-              if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({
-                  title: 'Наряди ёлку — Лемана ПРО',
-                  text: shareCaption,
-                  files: [file]
-                });
-                return;
-              }
-            }
             await navigator.share({
               title: 'Наряди ёлку — Лемана ПРО',
-              text: shareCaption
+              text: shareCaption,
+              files: [file]
             });
             return;
           } catch (err) {
+            // Пользователь сам закрыл системную шторку — ничего не открываем
             if (err.name === 'AbortError') return;
+            if (genMs < 300) {
+              // Жест ещё свежий, а share упал — честный фолбэк на модалку
+              await openShareModalFallback(shareCaption, blob);
+              return;
+            }
+            // Генерация шла долго: жест протух, нативное меню могло не открыться
+            showToast('Не получилось открыть меню — попробуйте ещё раз');
+            return;
           }
         }
 
-        await copyToClipboard(fullCopyText);
-        if (_postcardUrl) URL.revokeObjectURL(_postcardUrl);
-        _postcardUrl = URL.createObjectURL(postcard.blob);
-        postcardPreview.src = _postcardUrl;
-        btnDownloadPostcard.href = _postcardUrl;
-        document.getElementById('shareTextBox').textContent = fullCopyText;
-        shareModal.classList.add('open');
-        showToast('Ссылка на коллекцию скопирована!');
+        await openShareModalFallback(shareCaption, blob);
       } finally {
         _shareInFlight = false;
+        shareBtn.disabled = false;
       }
     };
 
