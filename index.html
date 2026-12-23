@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Наряди елку — Лемана ПРО</title>
+  <style>
+    :root {
+      --lemana-green: #68b817;
+      --lemana-green-dark: #549811;
+      --lemana-yellow: #ffd200;
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --text: #1c242b;
+      --muted: #667085;
+      --border: #e4e7ec;
+      --header-h: 56px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding-top: var(--header-h);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Фиксированная шапка неизменного размера; фон на всю ширину */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      z-index: 50;
+    }
+
+    /* Содержимое шапки выровнено по центральной колонке контента (520px) */
+    .header-inner {
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+    }
+
+    .lemana-logo {
+      display: block;
+      height: 40px;
+      width: auto;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .active-col-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2f5e06;
+      background: #eef6e6;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+      flex-shrink: 1;
+    }
+
+    /* Вкладки коллекций */
+    .collections-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 9px 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .collections-bar::-webkit-scrollbar { display: none; }
+
+    .col-chip {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .col-chip.active {
+      border-color: var(--lemana-green);
+      background: #f2fae9;
+      color: #254b04;
+    }
+
+    .col-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Контейнер сцены с елкой */
+    .stage-wrap {
+      width: 100%;
+      max-width: 520px;
+      margin: 10px auto 4px;
+      padding: 0 10px;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 4.6;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(16, 24, 40, 0.14);
+      background: radial-gradient(circle at 50% 25%, #24463b 0%, #10241e 75%, #0a1713 100%);
+      touch-action: none;
+    }
+
+    .stage svg.tree-bg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Кнопки в верхних углах сцены с ёлкой */
+    .stage-corner-btn {
+      position: absolute;
+      top: 10px;
+      z-index: 15;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .stage-corner-btn:active {
+      transform: scale(0.94);
+    }
+
+    .btn-lucky {
+      left: 10px;
+      background: linear-gradient(135deg, #ff8a00 0%, #ff4d00 100%);
+      box-shadow: 0 4px 12px rgba(255, 94, 0, 0.45);
+    }
+
+    .btn-share {
+      right: 10px;
+      background: linear-gradient(135deg, #68b817 0%, #4d910c 100%);
+      box-shadow: 0 4px 12px rgba(104, 184, 23, 0.45);
+    }
+
+    /* Компактные боковые панели с игрушками строго посередине по вертикали */
+    .side-palette {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 62px;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .side-palette.left {
+      left: 10px;
+    }
+
+    .side-palette.right {
+      right: 10px;
+    }
+
+    .palette-item {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 12px;
+      padding: 7px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .palette-item:active {
+      cursor: grabbing;
+      background: rgba(255, 255, 255, 0.28);
+      border-color: #a3e635;
+      transform: scale(0.95);
+    }
+
+    .palette-item span {
+      font-size: 10px;
+      font-weight: 600;
+      color: #f1f5f9;
+      text-align: center;
+      line-height: 1.1;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Размещенные игрушки и фигуры */
+    .placed-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+      z-index: 5;
+    }
+
+    .placed-item:active {
+      transform: translate(-50%, -50%) scale(1.18);
+    }
+
+    .placed-item.under-tree {
+      z-index: 6;
+    }
+
+    /* Компактная строка управления и подсказки под ёлкой */
+    .sub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 12px 10px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .density-group {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .btn-density {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-density:active { background: #f0f2f5; }
+
+    .density-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .clear-link {
+      color: #d92d20;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Блок товаров выбранной коллекции */
+    .products-section {
+      max-width: 520px;
+      width: 100%;
+      margin: 6px auto 28px;
+      padding: 0 10px;
+    }
+
+    .products-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .products-header h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .catalog-link-btn {
+      font-size: 13px;
+      font-weight: 700;
+      color: #2f5e06;
+      background: #eef6e6;
+      padding: 6px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .products-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .product-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .product-name {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .product-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .product-buy {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--lemana-green);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    /* Призрак при перетаскивании */
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+      transform: translate(-50%, -50%) scale(1.2);
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Всплывающее уведомление */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(24, 32, 38, 0.94);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1200;
+      text-align: center;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Модальное окно открытки */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 18, 24, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 340px;
+      width: 100%;
+      padding: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h4 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .modal-close {
+      border: none;
+      background: #f2f4f7;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .postcard-preview {
+      width: 100%;
+      max-height: 310px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #10241e;
+      display: block;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-modal {
+      border: none;
+      border-radius: 11px;
+      padding: 11px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-modal-primary {
+      background: var(--lemana-green);
+      color: #fff;
+    }
+
+    .btn-modal-secondary {
+      background: #eef6e6;
+      color: #2f5e06;
+    }
+
+    @media (max-width: 380px) {
+      .brand-title {
+        font-size: 13px;
+      }
+      .active-col-pill {
+        max-width: 115px;
+        font-size: 11px;
+      }
+      .side-palette {
+        width: 54px;
+        gap: 6px;
+      }
+      .side-palette.left { left: 7px; }
+      .side-palette.right { right: 7px; }
+      .palette-item { padding: 5px 2px; }
+      .stage-corner-btn {
+        padding: 0 9px;
+        font-size: 11px;
+        height: 32px;
+      }
+    }
+
+    /* На десктопе пилюле коллекции не нужен мобильный лимит ширины */
+    @media (min-width: 521px) {
+      .active-col-pill { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <!-- Фирменный логотип Лемана ПРО -->
+        <svg class="lemana-logo" viewBox="0 0 112 52" xmlns="http://w3.org" aria-label="Лемана ПРО">
+          <polygon points="56,3 39,17 39,31 46,31 46,20 56,11" fill="#FFD200"/>
+          <polygon points="56,3 73,17 73,31 39,31 39,25 66,25 66,20 56,11" fill="#B68400"/>
+          <text x="56" y="41" text-anchor="middle" fill="#232323" font-family="Arial Black, Montserrat, sans-serif" font-weight="900" font-size="11.5" letter-spacing="0.4">ЛЕМАНА</text>
+          <text x="56" y="50.5" text-anchor="middle" fill="#FFD200" font-family="Arial Black, Montserrat, sans-serif" font-weight="900" font-size="10.5" letter-spacing="0.8">ПРО</text>
+        </svg>
+        <span class="brand-title">Наряди ёлку</span>
+      </div>
+      <span class="active-col-pill" id="activeCollectionBadge">Рождественские истории</span>
+    </div>
+  </header>
+
+  <div class="collections-bar" id="collectionsBar"></div>
+
+  <!-- Зеленая сцена с ёлкой и компактными панелями украшений по центру -->
+  <div class="stage-wrap">
+    <div class="stage" id="treeStage">
+      <button type="button" class="stage-corner-btn btn-lucky" id="btnLucky">
+        <span>🎲</span>
+        <span>Мне повезет</span>
+      </button>
+
+      <button type="button" class="stage-corner-btn btn-share" id="btnShare">
+        <span>📤</span>
+        <span>Поделиться</span>
+      </button>
+
+      <div class="side-palette left" id="leftPalette"></div>
+      <div class="side-palette right" id="rightPalette"></div>
+
+      <!-- Векторная ёлка -->
+      <svg class="tree-bg" viewBox="0 0 400 460" xmlns="http://w3.org">
+        <defs>
+          <radialGradient id="snowFloor" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#e8f3f1" />
+            <stop offset="100%" stop-color="#9cb8b3" />
+          </radialGradient>
+          <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#3b2314" />
+            <stop offset="50%" stop-color="#5c3821" />
+            <stop offset="100%" stop-color="#2e1a0e" />
+          </linearGradient>
+          <linearGradient id="pineDark" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e5631" />
+            <stop offset="100%" stop-color="#0f331c" />
+          </linearGradient>
+          <linearGradient id="pineMid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2d7a47" />
+            <stop offset="100%" stop-color="#174a28" />
+          </linearGradient>
+          <linearGradient id="pineLight" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3d995c" />
+            <stop offset="100%" stop-color="#1f5e34" />
+          </linearGradient>
+        </defs>
+
+        <g fill="#ffffff" opacity="0.25">
+          <circle cx="95" cy="70" r="2.2" />
+          <circle cx="300" cy="60" r="2.8" />
+          <circle cx="280" cy="115" r="1.8" />
+          <circle cx="105" cy="145" r="2.5" />
+          <circle cx="305" cy="210" r="2.1" />
+          <circle cx="90" cy="260" r="1.9" />
+        </g>
+
+        <ellipse cx="200" cy="422" rx="165" ry="32" fill="url(#snowFloor)" />
+        <rect x="185" y="365" width="30" height="52" rx="4" fill="url(#trunkGrad)" />
+
+        <path d="M200 225 L82 375 Q125 386 150 374 Q175 390 200 378 Q225 390 250 374 Q275 386 318 375 Z" fill="url(#pineDark)" />
+        <path d="M200 230 L96 366 Q132 375 158 365 Q180 378 200 368 Q220 378 242 365 Q268 375 304 366 Z" fill="url(#pineMid)" />
+
+        <path d="M200 165 L102 298 Q138 308 162 296 Q180 310 200 298 Q220 310 238 296 Q262 308 298 298 Z" fill="url(#pineDark)" />
+        <path d="M200 170 L112 289 Q142 298 165 287 Q182 300 200 289 Q218 300 235 287 Q258 298 288 289 Z" fill="url(#pineMid)" />
+
+        <path d="M200 110 L122 222 Q152 232 172 220 Q186 232 200 222 Q214 232 228 220 Q248 232 278 222 Z" fill="url(#pineMid)" />
+        <path d="M200 115 L132 214 Q156 222 174 212 Q187 223 200 214 Q213 223 226 212 Q244 222 268 214 Z" fill="url(#pineLight)" />
+
+        <path d="M200 46 L146 148 Q168 156 184 147 Q192 156 200 148 Q208 156 216 147 Q232 156 254 148 Z" fill="url(#pineLight)" />
+
+        <path d="M162 135 Q200 158 238 135 M138 202 Q200 234 262 202 M114 276 Q200 316 286 276 M96 352 Q200 398 304 352"
+              fill="none" stroke="#ffd86b" stroke-width="2.2" stroke-dasharray="3 9" stroke-linecap="round" opacity="0.85" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Компактная строка плотности и очистки -->
+  <div class="sub-controls">
+    <div class="density-group" title="Плотность игрушек для кнопки «Мне повезет»">
+      <button type="button" class="btn-density" id="btnMinus" aria-label="Меньше игрушек">−</button>
+      <span class="density-label" id="densityText">14 шт.</span>
+      <button type="button" class="btn-density" id="btnPlus" aria-label="Больше игрушек">+</button>
+    </div>
+    <span class="hint-text">Тяните на ёлку • Клик — снять • <span class="clear-link" id="btnClear">Снять всё</span></span>
+  </div>
+
+  <!-- Товары коллекции -->
+  <div class="products-section">
+    <div class="products-header">
+      <h3>Товары коллекции «<span id="productsColTitle"></span>»</h3>
+      <a class="catalog-link-btn" id="collectionCatalogLink" href="https://lemanapro.ru" target="_blank" rel="noopener">
+        Вся коллекция →
+      </a>
+    </div>
+    <div class="products-list" id="productsList"></div>
+  </div>
+
+  <!-- Модальное окно открытки -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h4>Ваша новогодняя открытка</h4>
+        <button type="button" class="modal-close" id="closeShareModal">✕</button>
+      </div>
+      <img class="postcard-preview" id="postcardPreview" alt="Открытка с ёлкой" />
+      <div class="modal-actions">
+        <button type="button" class="btn-modal btn-modal-secondary" id="btnCopyShareLink">Скопировать ссылку</button>
+        <a class="btn-modal btn-modal-primary" id="btnDownloadPostcard" download="elka-lemanapro.png">Скачать фото</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const COLLECTIONS = {
+      christmas_stories: {
+        title: 'Рождественские истории',
+        accent: '#c81e1e',
+        colors: { primary: '#d92d20', secondary: '#eab308', extra: '#15803d' },
+        catalogUrl: 'https://lemanapro.ru/catalogue/novogodnyaya-kollekciya-rozhdestvenskie-istorii/',
+        products: [
+          { type: 'ball', name: 'Набор шаров Kreaforta «Рождество», 6 см', url: 'https://lemanapro.ru' },
+          { type: 'star', name: 'Верхушка на ёлку «Звезда золотая»', url: 'https://lemanapro.ru' },
+          { type: 'figurine', name: 'Подвеска «Щелкунчик» деревянная', url: 'https://lemanapro.ru' },
+          { type: 'santa', name: 'Фигура под ёлку «Дед Мороз в шубе», 45 см', url: 'https://lemanapro.ru' }
+        ]
+      },
+      first_snow: {
+        title: 'Первый снег',
+        accent: '#0284c7',
+        colors: { primary: '#e0f2fe', secondary: '#38bdf8', extra: '#cbd5e1' },
+        catalogUrl: 'https://lemanapro.ru/catalogue/novogodnyaya-kollekciya-pervyy-sneg/',
+        products: [
+          { type: 'ball', name: 'Набор шаров Kreaforta «Морозное утро»', url: 'https://lemanapro.ru' },
+          { type: 'icicle', name: 'Подвеска «Сосулька хрустальная», 2 шт.', url: 'https://lemanapro.ru' },
+          { type: 'star', name: 'Звезда-снежинка серебристая', url: 'https://lemanapro.ru' },
+          { type: 'deer', name: 'Фигура декоративная «Северный олень»', url: 'https://lemanapro.ru' }
+        ]
+      },
+      spicy_forest: {
+        title: 'Пряный лес',
+        accent: '#b45309',
+        colors: { primary: '#b45309', secondary: '#15803d', extra: '#f59e0b' },
+        catalogUrl: 'https://lemanapro.ru/catalogue/novogodnyaya-kollekciya-pryanyy-les/',
+        products: [
+          { type: 'ball', name: 'Набор шаров Kreaforta «Лесной орех»', url: 'https://lemanapro.ru' },
+          { type: 'figurine', name: 'Подвеска «Шишка в инее», 3 шт.', url: 'https://lemanapro.ru' },
+          { type: 'icicle', name: 'Подвеска «Имбирный пряник»', url: 'https://lemanapro.ru' },
+          { type: 'deer', name: 'Фигура под ёлку «Олень лесной», 40 см', url: 'https://lemanapro.ru' }
+        ]
+      },
+      marshmallow_clouds: {
+        title: 'Зефирные облака',
+        accent: '#db2777',
+        colors: { primary: '#f9a8d4', secondary: '#f3e8ff', extra: '#fbbf24' },
+        catalogUrl: 'https://lemanapro.ru/catalogue/novogodnyaya-kollekciya-zefirnye-oblaka/',
+        products: [
+          { type: 'ball', name: 'Набор шаров Kreaforta «Пудровый зефир»', url: 'https://lemanapro.ru' },
+          { type: 'figurine', name: 'Подвеска «Балерина в пачке»', url: 'https://lemanapro.ru' },
+          { type: 'star', name: 'Верхушка «Розовое золото»', url: 'https://lemanapro.ru' },
+          { type: 'santa', name: 'Фигура «Санта в пастельном костюме»', url: 'https://lemanapro.ru' }
+        ]
+      },
+      sparkling_mood: {
+        title: 'Игристое настроение',
+        accent: '#ca8a04',
+        colors: { primary: '#facc15', secondary: '#fef08a', extra: '#1f2937' },
+        catalogUrl: 'https://lemanapro.ru/catalogue/novogodnyaya-kollekciya-igristoe-nastroenie/',
+        products: [
+          { type: 'ball', name: 'Набор шаров Kreaforta «Шампань», 12 шт.', url: 'https://lemanapro.ru' },
+          { type: 'icicle', name: 'Подвеска «Золотой кристалл»', url: 'https://lemanapro.ru' },
+          { type: 'star', name: 'Звезда «Сияние золота»', url: 'https://lemanapro.ru' },
+          { type: 'deer', name: 'Фигура «Золотой олень с подсветкой»', url: 'https://lemanapro.ru' }
+        ]
+      }
+    };
+
+    /* ============ Реалистичные фигуры под ёлку (santa/deer) ============ */
+
+    // Общие defs фигур — единственный источник. Инжектится в начало <body> как скрытый
+    // <svg> (для DOM-рендера) и вкладывается внутрь standalone-SVG при отрисовке
+    // открытки: Image рендерит изолированный документ, ссылки на defs страницы там
+    // не работают.
+    const FIGURE_DEFS = `
+      <filter id="figShadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#1a241b" flood-opacity="0.28"/>
+      </filter>
+      <pattern id="knitGreen" width="6" height="6" patternUnits="userSpaceOnUse">
+        <rect width="6" height="6" fill="#3a6347"/>
+        <path d="M0 3 L3 0 L6 3 M0 6 L3 3 L6 6" stroke="#4d7c5c" stroke-width="1" fill="none"/>
+      </pattern>
+      <pattern id="knitPink" width="6" height="6" patternUnits="userSpaceOnUse">
+        <rect width="6" height="6" fill="#f3c6d3"/>
+        <circle cx="3" cy="3" r="1.2" fill="#ffffff" opacity="0.7"/>
+      </pattern>
+      <pattern id="plaidBeige" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="10" height="10" fill="#8b735b"/>
+        <rect width="4" height="10" fill="#cbbba8" opacity="0.5"/>
+        <rect width="10" height="4" fill="#4a3b2c" opacity="0.4"/>
+      </pattern>
+      <pattern id="nordicRed" width="8" height="8" patternUnits="userSpaceOnUse">
+        <rect width="8" height="8" fill="#c82832"/>
+        <path d="M4 1 L7 4 L4 7 L1 4 Z" fill="#fff5e6" opacity="0.85"/>
+      </pattern>
+      <radialGradient id="plushBeige" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#e3c39d"/>
+        <stop offset="70%" stop-color="#c49a6c"/>
+        <stop offset="100%" stop-color="#9e7447"/>
+      </radialGradient>
+      <radialGradient id="plushCream" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#fffdf9"/>
+        <stop offset="75%" stop-color="#e8dfd3"/>
+        <stop offset="100%" stop-color="#c9bcae"/>
+      </radialGradient>
+      <linearGradient id="silverCoat" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#eef5f8"/>
+        <stop offset="50%" stop-color="#c5d6e0"/>
+        <stop offset="100%" stop-color="#96aebc"/>
+      </linearGradient>
+      <linearGradient id="redCoat" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e6323c"/>
+        <stop offset="60%" stop-color="#b81d25"/>
+        <stop offset="100%" stop-color="#7d0f15"/>
+      </linearGradient>
+      <linearGradient id="iridescentPoly" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff9ec7" stop-opacity="0.85"/>
+        <stop offset="35%" stop-color="#9be7ff" stop-opacity="0.8"/>
+        <stop offset="70%" stop-color="#d8b4fe" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#fde68a" stop-opacity="0.9"/>
+      </linearGradient>
+    `;
+
+    // Defs реалистичных игрушек (градиенты стекла/бархата, узоры сетки и блёсток).
+    // figShadow, plushCream и iridescentPoly берутся из FIGURE_DEFS выше.
+    const ORNAMENT_DEFS = `
+      <radialGradient id="glassPink" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#ffe6ee"/>
+        <stop offset="45%" stop-color="#d9829b"/>
+        <stop offset="85%" stop-color="#9e4763"/>
+        <stop offset="100%" stop-color="#6e2b42"/>
+      </radialGradient>
+      <radialGradient id="glassGold" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#fffbe6"/>
+        <stop offset="45%" stop-color="#e6c373"/>
+        <stop offset="85%" stop-color="#b88b3a"/>
+        <stop offset="100%" stop-color="#7a571c"/>
+      </radialGradient>
+      <radialGradient id="glassRed" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#ff999e"/>
+        <stop offset="40%" stop-color="#d92632"/>
+        <stop offset="85%" stop-color="#8f1119"/>
+        <stop offset="100%" stop-color="#59080d"/>
+      </radialGradient>
+      <radialGradient id="glassSilver" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="50%" stop-color="#d0dde5"/>
+        <stop offset="85%" stop-color="#94a8b5"/>
+        <stop offset="100%" stop-color="#667a87"/>
+      </radialGradient>
+      <radialGradient id="velvetGreen" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#6fa37f"/>
+        <stop offset="55%" stop-color="#3a6b4b"/>
+        <stop offset="100%" stop-color="#1f402b"/>
+      </radialGradient>
+      <linearGradient id="icicleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#e8f6ff" stop-opacity="0.95"/>
+        <stop offset="45%" stop-color="#ffffff" stop-opacity="0.98"/>
+        <stop offset="75%" stop-color="#b5d8eb" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#eef9ff" stop-opacity="0.95"/>
+      </linearGradient>
+      <pattern id="pinkDiamondGrid" width="10" height="10" patternUnits="userSpaceOnUse">
+        <path d="M0 5 L5 0 L10 5 L5 10 Z" fill="none" stroke="#fce8ef" stroke-width="0.9" opacity="0.8"/>
+      </pattern>
+      <pattern id="silverSparkle" width="6" height="6" patternUnits="userSpaceOnUse">
+        <rect width="3" height="3" fill="#ffffff" opacity="0.75"/>
+        <rect x="3" y="3" width="3" height="3" fill="#b8cad6" opacity="0.75"/>
+      </pattern>
+    `;
+
+    // Скрытый svg с общими defs в начале body — до первого рендера палитр.
+    document.body.insertAdjacentHTML(
+      'afterbegin',
+      '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + FIGURE_DEFS + ORNAMENT_DEFS + '</defs></svg>'
+    );
+
+    // По 2 фигуры на коллекцию: [0] — santa (левая палитра), [1] — deer (правая).
+    const REALISTIC_FIGURES = {
+      // Пряный лес
+      spicy_forest: [
+        {
+          name: 'Мишка в зелёном колпаке',
+          short: 'Мишка',
+          viewBox: '0 0 120 160',
+          svg: `
+            <g filter="url(#figShadow)">
+              <ellipse cx="42" cy="142" rx="14" ry="9" fill="url(#plushBeige)"/>
+              <ellipse cx="78" cy="142" rx="14" ry="9" fill="url(#plushBeige)"/>
+              <ellipse cx="42" cy="143" rx="9" ry="5" fill="#e8d5be"/>
+              <ellipse cx="78" cy="143" rx="9" ry="5" fill="#e8d5be"/>
+              <path d="M34 85 C30 115, 34 138, 60 138 C86 138, 90 115, 86 85 Z" fill="url(#knitGreen)"/>
+              <path d="M35 128 Q60 133 85 128" stroke="#e8dfd3" stroke-width="3" fill="none" stroke-dasharray="4 3"/>
+              <ellipse cx="28" cy="105" rx="9" ry="18" transform="rotate(18 28 105)" fill="url(#plushBeige)"/>
+              <ellipse cx="92" cy="105" rx="9" ry="18" transform="rotate(-18 92 105)" fill="url(#plushBeige)"/>
+              <circle cx="37" cy="46" r="10" fill="url(#plushBeige)"/>
+              <circle cx="37" cy="46" r="5" fill="#e8d5be"/>
+              <circle cx="83" cy="46" r="10" fill="url(#plushBeige)"/>
+              <circle cx="83" cy="46" r="5" fill="#e8d5be"/>
+              <ellipse cx="60" cy="64" rx="26" ry="22" fill="url(#plushBeige)"/>
+              <ellipse cx="60" cy="70" rx="12" ry="9" fill="#f5eadc"/>
+              <ellipse cx="60" cy="66" rx="5" ry="3.5" fill="#3b2618"/>
+              <path d="M55 73 Q60 77 65 73" stroke="#3b2618" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+              <circle cx="50" cy="60" r="2.6" fill="#1e140c"/>
+              <circle cx="70" cy="60" r="2.6" fill="#1e140c"/>
+              <circle cx="51" cy="59" r="0.8" fill="#ffffff"/>
+              <circle cx="71" cy="59" r="0.8" fill="#ffffff"/>
+              <path d="M38 82 Q60 92 82 82 L85 90 Q60 100 35 90 Z" fill="#2d5239"/>
+              <path d="M45 84 L48 93 M57 86 L58 95 M70 85 L68 94" stroke="#f5eadc" stroke-width="3"/>
+              <path d="M68 89 L72 118 L82 116 L77 88 Z" fill="#2d5239"/>
+              <path d="M69 96 L79 95 M70 104 L80 103 M71 112 L81 111" stroke="#f5eadc" stroke-width="2.5"/>
+              <path d="M36 52 Q60 12 64 8 Q68 12 84 52 Z" fill="url(#knitGreen)"/>
+              <rect x="34" y="48" width="52" height="7" rx="3.5" fill="#e8dfd3"/>
+              <circle cx="64" cy="8" r="6" fill="#f5eadc"/>
+            </g>`
+        },
+        {
+          name: 'Лесной оленёнок в вязаном колпаке',
+          short: 'Оленёнок',
+          viewBox: '0 0 120 160',
+          svg: `
+            <g filter="url(#figShadow)">
+              <ellipse cx="46" cy="146" rx="11" ry="7" fill="#4a5d4e"/>
+              <ellipse cx="74" cy="146" rx="11" ry="7" fill="#4a5d4e"/>
+              <path d="M38 92 C35 118, 38 140, 60 140 C82 140, 85 118, 82 92 Z" fill="url(#knitGreen)"/>
+              <ellipse cx="60" cy="116" rx="14" ry="17" fill="#f2ebe1"/>
+              <path d="M38 98 L26 118" stroke="url(#plushBeige)" stroke-width="9" stroke-linecap="round"/>
+              <path d="M82 98 L94 118" stroke="url(#plushBeige)" stroke-width="9" stroke-linecap="round"/>
+              <path d="M44 58 L34 42 M38 48 L30 49 M41 53 L46 45" stroke="#6e4b32" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M76 58 L86 42 M82 48 L90 49 M79 53 L74 45" stroke="#6e4b32" stroke-width="3.5" stroke-linecap="round"/>
+              <ellipse cx="60" cy="74" rx="20" ry="18" fill="url(#plushBeige)"/>
+              <ellipse cx="60" cy="80" rx="13" ry="10" fill="#f5eadc"/>
+              <ellipse cx="60" cy="76" rx="5.5" ry="4" fill="#593a24"/>
+              <circle cx="55" cy="64" r="3.5" fill="#ffffff"/>
+              <circle cx="65" cy="64" r="3.5" fill="#ffffff"/>
+              <circle cx="56" cy="64" r="1.8" fill="#1a120b"/>
+              <circle cx="64" cy="64" r="1.8" fill="#1a120b"/>
+              <path d="M41 62 Q58 20 62 12 Q66 20 79 62 Z" fill="#d9c7b2"/>
+              <rect x="39" y="58" width="42" height="6" rx="3" fill="#ffffff"/>
+              <circle cx="62" cy="11" r="5" fill="#ffffff"/>
+            </g>`
+        }
+      ],
+
+      // Зефирные облака
+      marshmallow_clouds: [
+        {
+          name: 'Лосиха в розовом платье и колпаке',
+          short: 'Лосиха',
+          viewBox: '0 0 120 180',
+          svg: `
+            <g filter="url(#figShadow)">
+              <rect x="47" y="122" width="7" height="36" fill="#f7dce4"/>
+              <rect x="66" y="122" width="7" height="36" fill="#f7dce4"/>
+              <path d="M47 130 H54 M47 138 H54 M47 146 H54 M66 130 H73 M66 138 H73 M66 146 H73" stroke="#d88fa6" stroke-width="2.5"/>
+              <ellipse cx="48" cy="164" rx="11" ry="8" fill="#ffffff"/>
+              <ellipse cx="72" cy="164" rx="11" ry="8" fill="#ffffff"/>
+              <path d="M38 78 L30 124 L90 124 L82 78 Z" fill="url(#knitPink)"/>
+              <path d="M30 120 Q60 126 90 120 L92 127 Q60 133 28 127 Z" fill="#ffffff"/>
+              <path d="M39 84 L26 112" stroke="#f3c6d3" stroke-width="9" stroke-linecap="round"/>
+              <path d="M81 84 L94 112" stroke="#f3c6d3" stroke-width="9" stroke-linecap="round"/>
+              <circle cx="25" cy="114" r="5" fill="#ffffff"/>
+              <circle cx="95" cy="114" r="5" fill="#ffffff"/>
+              <path d="M45 48 C34 42, 32 30, 40 28 C44 27, 46 34, 48 38" fill="#e5c8b0"/>
+              <path d="M75 48 C86 42, 88 30, 80 28 C76 27, 74 34, 72 38" fill="#e5c8b0"/>
+              <ellipse cx="60" cy="64" rx="19" ry="22" fill="#e8cbb3"/>
+              <ellipse cx="60" cy="73" rx="15" ry="12" fill="#f5e4d6"/>
+              <circle cx="54" cy="72" r="1.8" fill="#a67c63"/>
+              <circle cx="66" cy="72" r="1.8" fill="#a67c63"/>
+              <circle cx="55" cy="52" r="3.5" fill="#ffffff"/>
+              <circle cx="65" cy="52" r="3.5" fill="#ffffff"/>
+              <circle cx="56" cy="52" r="1.8" fill="#2b1e16"/>
+              <circle cx="64" cy="52" r="1.8" fill="#2b1e16"/>
+              <path d="M42 80 Q60 88 78 80" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <path d="M68 82 L73 106" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+              <path d="M43 44 Q58 8 78 16 Q72 28 77 44 Z" fill="#f3c6d3"/>
+              <rect x="41" y="41" width="38" height="6" rx="3" fill="#ffffff"/>
+              <circle cx="79" cy="16" r="5" fill="#ffffff"/>
+            </g>`
+        },
+        {
+          name: 'Радужный полигональный олень',
+          short: 'Олень',
+          viewBox: '0 0 130 165',
+          svg: `
+            <g filter="url(#figShadow)">
+              <polygon points="52,44 42,14 48,16 55,40" fill="url(#iridescentPoly)" stroke="#ffffff" stroke-width="0.8"/>
+              <polygon points="46,28 32,20 35,16 48,24" fill="#9be7ff" opacity="0.85" stroke="#ffffff" stroke-width="0.8"/>
+              <polygon points="64,42 74,10 80,14 68,40" fill="url(#iridescentPoly)" stroke="#ffffff" stroke-width="0.8"/>
+              <polygon points="71,25 86,18 88,23 73,29" fill="#ff9ec7" opacity="0.85" stroke="#ffffff" stroke-width="0.8"/>
+              <polygon points="44,105 38,156 44,156 52,108" fill="#9be7ff" opacity="0.85" stroke="#ffffff" stroke-width="0.8"/>
+              <polygon points="58,108 55,158 61,158 65,108" fill="#d8b4fe" opacity="0.85" stroke="#ffffff" stroke-width="0.8"/>
+              <polygon points="86,105 82,156 88,156 94,108" fill="#ff9ec7" opacity="0.85" stroke="#ffffff" stroke-width="0.8"/>
+              <polygon points="98,105 104,158 110,158 104,102" fill="#fde68a" opacity="0.85" stroke="#ffffff" stroke-width="0.8"/>
+              <polygon points="42,78 72,74 62,110 40,105" fill="#ff9ec7" opacity="0.85" stroke="#ffffff" stroke-width="1"/>
+              <polygon points="72,74 106,76 92,108 62,110" fill="#9be7ff" opacity="0.82" stroke="#ffffff" stroke-width="1"/>
+              <polygon points="106,76 116,66 108,96 92,108" fill="#d8b4fe" opacity="0.85" stroke="#ffffff" stroke-width="1"/>
+              <polygon points="40,80 46,44 62,48 58,82" fill="url(#iridescentPoly)" stroke="#ffffff" stroke-width="1"/>
+              <polygon points="46,44 24,52 30,62 56,56" fill="#fde68a" opacity="0.9" stroke="#ffffff" stroke-width="1"/>
+              <polygon points="46,44 58,34 62,48" fill="#ff9ec7" opacity="0.9" stroke="#ffffff" stroke-width="1"/>
+            </g>`
+        }
+      ],
+
+      // Игристое настроение
+      sparkling_mood: [
+        {
+          name: 'Овечка в кремовой шубке',
+          short: 'Овечка',
+          viewBox: '0 0 120 175',
+          svg: `
+            <g filter="url(#figShadow)">
+              <rect x="46" y="118" width="7" height="36" fill="#ebe3d5"/>
+              <rect x="67" y="118" width="7" height="36" fill="#ebe3d5"/>
+              <ellipse cx="48" cy="158" rx="11" ry="8" fill="#8c7a6b"/>
+              <ellipse cx="72" cy="158" rx="11" ry="8" fill="#8c7a6b"/>
+              <g fill="url(#plushCream)" stroke="#d8cfc2" stroke-width="1">
+                <circle cx="60" cy="95" r="26"/>
+                <circle cx="42" cy="88" r="14"/>
+                <circle cx="78" cy="88" r="14"/>
+                <circle cx="44" cy="106" r="14"/>
+                <circle cx="76" cy="106" r="14"/>
+                <circle cx="60" cy="112" r="15"/>
+              </g>
+              <path d="M35 86 L24 114" stroke="#e3d9c8" stroke-width="8" stroke-linecap="round"/>
+              <path d="M85 86 L96 114" stroke="#e3d9c8" stroke-width="8" stroke-linecap="round"/>
+              <ellipse cx="36" cy="56" rx="6" ry="13" transform="rotate(20 36 56)" fill="#d6c8b6"/>
+              <ellipse cx="84" cy="56" rx="6" ry="13" transform="rotate(-20 84 56)" fill="#d6c8b6"/>
+              <ellipse cx="60" cy="58" rx="19" ry="20" fill="#efe6d8"/>
+              <g fill="#ffffff">
+                <circle cx="48" cy="40" r="8"/>
+                <circle cx="60" cy="37" r="9"/>
+                <circle cx="72" cy="40" r="8"/>
+              </g>
+              <circle cx="56" cy="50" r="3.2" fill="#ffffff"/>
+              <circle cx="64" cy="50" r="3.2" fill="#ffffff"/>
+              <circle cx="57" cy="50" r="1.6" fill="#261d15"/>
+              <circle cx="63" cy="50" r="1.6" fill="#261d15"/>
+              <path d="M56 64 L60 68 L64 64 M60 68 L60 73" stroke="#6e5a49" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+              <path d="M42 76 Q60 84 78 76" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none"/>
+            </g>`
+        },
+        {
+          name: 'Лось в клетчатом костюме',
+          short: 'Лось',
+          viewBox: '0 0 120 175',
+          svg: `
+            <g filter="url(#figShadow)">
+              <rect x="46" y="122" width="7" height="34" fill="#6b5848"/>
+              <rect x="67" y="122" width="7" height="34" fill="#6b5848"/>
+              <ellipse cx="48" cy="160" rx="11" ry="7" fill="#3d3026"/>
+              <ellipse cx="72" cy="160" rx="11" ry="7" fill="#3d3026"/>
+              <path d="M38 80 L33 125 L87 125 L82 80 Z" fill="url(#plaidBeige)"/>
+              <path d="M46 80 L46 105 M74 80 L74 105" stroke="#4a3b2c" stroke-width="4"/>
+              <path d="M38 84 L26 112" stroke="#cbbba8" stroke-width="8" stroke-linecap="round"/>
+              <path d="M82 84 L94 112" stroke="#cbbba8" stroke-width="8" stroke-linecap="round"/>
+              <path d="M44 48 C30 42, 28 28, 38 26 C42 26, 44 33, 47 38" fill="#594332"/>
+              <path d="M76 48 C90 42, 92 28, 82 26 C78 26, 76 33, 73 38" fill="#594332"/>
+              <ellipse cx="60" cy="64" rx="19" ry="21" fill="#cbbba8"/>
+              <ellipse cx="60" cy="72" rx="15" ry="11" fill="#e6dacb"/>
+              <circle cx="55" cy="52" r="3.5" fill="#ffffff"/>
+              <circle cx="65" cy="52" r="3.5" fill="#ffffff"/>
+              <circle cx="56" cy="52" r="1.8" fill="#1f1610"/>
+              <circle cx="64" cy="52" r="1.8" fill="#1f1610"/>
+              <path d="M43 44 Q58 10 62 6 Q66 10 77 44 Z" fill="url(#plaidBeige)"/>
+              <rect x="41" y="41" width="38" height="6" rx="3" fill="#f5efe6"/>
+              <circle cx="62" cy="6" r="5" fill="#f5efe6"/>
+            </g>`
+        }
+      ],
+
+      // Первый снег
+      first_snow: [
+        {
+          name: 'Серебристый Дед Мороз с белым мишкой',
+          short: 'Дед Мороз',
+          viewBox: '0 0 130 175',
+          svg: `
+            <g filter="url(#figShadow)">
+              <path d="M32 68 L22 158 L108 158 L98 68 Z" fill="url(#silverCoat)"/>
+              <rect x="56" y="68" width="18" height="90" fill="#ffffff"/>
+              <rect x="20" y="150" width="90" height="12" rx="6" fill="#ffffff"/>
+              <rect x="28" y="108" width="74" height="8" fill="#b0c4d1"/>
+              <rect x="58" y="106" width="14" height="12" rx="2" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+              <circle cx="65" cy="48" r="16" fill="#fbd7c8"/>
+              <circle cx="58" cy="50" r="3" fill="#f4979c" opacity="0.6"/>
+              <circle cx="72" cy="50" r="3" fill="#f4979c" opacity="0.6"/>
+              <circle cx="60" cy="45" r="2" fill="#2b3a42"/>
+              <circle cx="70" cy="45" r="2" fill="#2b3a42"/>
+              <path d="M47 52 Q65 98 83 52 Q65 60 47 52 Z" fill="#ffffff"/>
+              <path d="M47 38 Q65 10 83 38 Z" fill="url(#silverCoat)"/>
+              <rect x="45" y="34" width="40" height="8" rx="4" fill="#ffffff"/>
+              <path d="M32 74 L18 104 L34 112" stroke="url(#silverCoat)" stroke-width="14" stroke-linecap="round" fill="none"/>
+              <path d="M98 74 L112 104 L94 110" stroke="url(#silverCoat)" stroke-width="14" stroke-linecap="round" fill="none"/>
+              <g transform="translate(86, 86)">
+                <ellipse cx="14" cy="22" rx="11" ry="13" fill="#ffffff" stroke="#d0dee6" stroke-width="1"/>
+                <circle cx="14" cy="9" r="9" fill="#ffffff" stroke="#d0dee6" stroke-width="1"/>
+                <circle cx="7" cy="3" r="3" fill="#ffffff"/>
+                <circle cx="21" cy="3" r="3" fill="#ffffff"/>
+                <circle cx="14" cy="10" r="1.5" fill="#2b3a42"/>
+              </g>
+            </g>`
+        },
+        {
+          name: 'Полярная сова с расправленными крыльями',
+          short: 'Сова',
+          viewBox: '0 0 140 120',
+          svg: `
+            <g filter="url(#figShadow)">
+              <path d="M60 48 C30 22, 8 32, 6 58 C18 62, 32 68, 56 68 Z" fill="#ffffff" stroke="#d8e3e8" stroke-width="1.2"/>
+              <path d="M80 48 C110 22, 132 32, 134 58 C122 62, 108 68, 84 68 Z" fill="#ffffff" stroke="#d8e3e8" stroke-width="1.2"/>
+              <path d="M16 48 L36 54 M14 55 L38 60 M124 48 L104 54 M126 55 L102 60" stroke="#9eb0ba" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <ellipse cx="70" cy="66" rx="22" ry="28" fill="url(#plushCream)"/>
+              <path d="M58 64 Q70 70 82 64 M56 74 Q70 80 84 74" stroke="#b8c7d0" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+              <path d="M62 92 L58 102 M62 92 L64 102 M78 92 L76 102 M78 92 L82 102" stroke="#5a656b" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="70" cy="38" r="18" fill="#ffffff" stroke="#dce6eb" stroke-width="1"/>
+              <circle cx="63" cy="37" r="6.5" fill="#f4f8fa" stroke="#c5d3db" stroke-width="1"/>
+              <circle cx="77" cy="37" r="6.5" fill="#f4f8fa" stroke="#c5d3db" stroke-width="1"/>
+              <circle cx="63" cy="37" r="3.5" fill="#e6b800"/>
+              <circle cx="77" cy="37" r="3.5" fill="#e6b800"/>
+              <circle cx="63" cy="37" r="1.8" fill="#111111"/>
+              <circle cx="77" cy="37" r="1.8" fill="#111111"/>
+              <polygon points="68,40 72,40 70,46" fill="#3a4247"/>
+            </g>`
+        }
+      ],
+
+      // Рождественские истории
+      christmas_stories: [
+        {
+          name: 'Классический Дед Мороз с лыжами',
+          short: 'Дед Мороз',
+          viewBox: '0 0 135 175',
+          svg: `
+            <g filter="url(#figShadow)">
+              <g transform="rotate(14 95 85)">
+                <rect x="92" y="16" width="5" height="135" rx="2.5" fill="#c9935b"/>
+                <rect x="100" y="16" width="5" height="135" rx="2.5" fill="#c9935b"/>
+                <line x1="110" y1="24" x2="110" y2="146" stroke="#8c6239" stroke-width="2"/>
+              </g>
+              <ellipse cx="48" cy="158" rx="13" ry="8" fill="#2b2b2b"/>
+              <ellipse cx="78" cy="158" rx="13" ry="8" fill="#2b2b2b"/>
+              <path d="M32 68 L24 148 L102 148 L94 68 Z" fill="url(#redCoat)"/>
+              <rect x="55" y="68" width="16" height="80" fill="#ffffff"/>
+              <rect x="22" y="142" width="82" height="10" rx="5" fill="#ffffff"/>
+              <rect x="28" y="106" width="70" height="9" fill="#222222"/>
+              <rect x="55" y="103" width="16" height="15" rx="2" fill="none" stroke="#f5c542" stroke-width="3"/>
+              <circle cx="63" cy="48" r="15" fill="#fbd7c8"/>
+              <circle cx="56" cy="50" r="3" fill="#e65c65" opacity="0.6"/>
+              <circle cx="70" cy="50" r="3" fill="#e65c65" opacity="0.6"/>
+              <circle cx="58" cy="45" r="2" fill="#1e1e1e"/>
+              <circle cx="68" cy="45" r="2" fill="#1e1e1e"/>
+              <path d="M46 52 Q63 94 80 52 Q63 60 46 52 Z" fill="#ffffff"/>
+              <path d="M46 38 Q63 8 88 26 Q78 34 80 38 Z" fill="url(#redCoat)"/>
+              <rect x="44" y="34" width="38" height="8" rx="4" fill="#ffffff"/>
+              <circle cx="89" cy="26" r="5.5" fill="#ffffff"/>
+              <path d="M32 74 L18 106" stroke="url(#redCoat)" stroke-width="13" stroke-linecap="round"/>
+              <path d="M94 74 L106 106" stroke="url(#redCoat)" stroke-width="13" stroke-linecap="round"/>
+              <circle cx="18" cy="108" r="6" fill="#ffffff"/>
+              <circle cx="106" cy="108" r="6" fill="#ffffff"/>
+            </g>`
+        },
+        {
+          name: 'Мишка-девочка в красном платье и зелёном колпаке',
+          short: 'Мишка',
+          viewBox: '0 0 120 175',
+          svg: `
+            <g filter="url(#figShadow)">
+              <rect x="47" y="124" width="6" height="32" fill="#ffffff"/>
+              <rect x="67" y="124" width="6" height="32" fill="#ffffff"/>
+              <path d="M47 130 H53 M47 138 H53 M47 146 H53 M67 130 H73 M67 138 H73 M67 146 H73" stroke="#2d6a4f" stroke-width="3"/>
+              <ellipse cx="48" cy="158" rx="10" ry="6" fill="#c82832"/>
+              <ellipse cx="72" cy="158" rx="10" ry="6" fill="#c82832"/>
+              <path d="M36 104 L26 128 L94 128 L84 104 Z" fill="#e6323c" opacity="0.9"/>
+              <path d="M26 128 Q35 132 44 128 Q52 132 60 128 Q68 132 76 128 Q85 132 94 128" stroke="#ff758f" stroke-width="2" fill="none"/>
+              <path d="M40 78 L36 106 L84 106 L80 78 Z" fill="url(#nordicRed)"/>
+              <path d="M39 82 L27 108" stroke="url(#plushBeige)" stroke-width="8" stroke-linecap="round"/>
+              <path d="M81 82 L93 108" stroke="url(#plushBeige)" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="40" cy="44" r="9" fill="url(#plushBeige)"/>
+              <circle cx="80" cy="44" r="9" fill="url(#plushBeige)"/>
+              <ellipse cx="60" cy="58" rx="22" ry="19" fill="url(#plushBeige)"/>
+              <ellipse cx="60" cy="64" rx="10" ry="8" fill="#f5eadc"/>
+              <ellipse cx="60" cy="60" rx="4.5" ry="3" fill="#3b2618"/>
+              <circle cx="51" cy="54" r="2.3" fill="#1e140c"/>
+              <circle cx="69" cy="54" r="2.3" fill="#1e140c"/>
+              <path d="M41 46 Q60 12 63 8 Q66 12 79 46 Z" fill="#2d6a4f"/>
+              <rect x="39" y="42" width="42" height="6" rx="3" fill="#ffffff"/>
+              <circle cx="63" cy="8" r="5" fill="#e6323c"/>
+            </g>`
+        }
+      ]
+    };
+
+    // santa — первая фигура коллекции [0], deer — вторая [1].
+    const FIGURE_TYPE_INDEX = { santa: 0, deer: 1 };
+
+    function getFigure(colKey, type) {
+      return REALISTIC_FIGURES[colKey][FIGURE_TYPE_INDEX[type]];
+    }
+
+    // Inline-SVG для DOM (палитра, сцена, drag-ghost): высота задана, ширина по аспекту viewBox.
+    function figureSVGMarkup(colKey, type, height) {
+      const fig = getFigure(colKey, type);
+      const [, , vbW, vbH] = fig.viewBox.split(' ').map(Number);
+      const w = Math.round(height * vbW / vbH);
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${height}" viewBox="${fig.viewBox}">${fig.svg}</svg>`;
+    }
+
+    // Standalone-SVG для canvas: defs внутри, т.к. Image рендерит изолированный документ.
+    function figureStandaloneSVG(colKey, type) {
+      const fig = getFigure(colKey, type);
+      const [, , vbW, vbH] = fig.viewBox.split(' ').map(Number);
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${vbW}" height="${vbH}" viewBox="${fig.viewBox}"><defs>${FIGURE_DEFS}</defs>${fig.svg}</svg>`;
+    }
+
+    // Кэш загруженных Image по "colKey:type", чтобы открытка не пересоздавала их.
+    const figureImageCache = new Map();
+
+    function loadFigureImage(colKey, type) {
+      const key = colKey + ':' + type;
+      let promise = figureImageCache.get(key);
+      if (!promise) {
+        promise = new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => {
+            figureImageCache.delete(key);
+            reject(new Error('Не удалось загрузить SVG фигуры ' + key));
+          };
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(figureStandaloneSVG(colKey, type));
+        });
+        figureImageCache.set(key, promise);
+      }
+      return promise;
+    }
+
+    /* ============ Реалистичные игрушки на ёлку (ball/toy/icicle/figurine/star) ============ */
+
+    // По 5 игрушек на коллекцию, индексы 0..4. При переключении коллекции игрушка
+    // сохраняет позицию, но подменяет SVG на элемент с тем же индексом:
+    // REALISTIC_ORNAMENTS[newCollectionId][ornamentIndex].
+    const REALISTIC_ORNAMENTS = {
+      // Пряный лес
+      spicy_forest: [
+        {
+          name: 'Полосатый изумрудный шар',
+          short: 'Шар',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="12" stroke="#d4b483" stroke-width="1.5"/>
+              <rect x="27" y="10" width="10" height="6" rx="1.5" fill="#c9a265"/>
+              <circle cx="32" cy="42" r="26" fill="url(#velvetGreen)"/>
+              <path d="M32 16 C20 26, 20 58, 32 68 C44 58, 44 26, 32 16 Z" fill="#e8dfd1" opacity="0.85"/>
+              <path d="M32 16 C27 26, 27 58, 32 68 C37 58, 37 26, 32 16 Z" fill="url(#velvetGreen)"/>
+              <ellipse cx="23" cy="30" rx="5" ry="3" transform="rotate(-30 23 30)" fill="#ffffff" opacity="0.35"/>
+            </g>`
+        },
+        {
+          name: 'Лесной грибочек',
+          short: 'Грибок',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="16" stroke="#d4b483" stroke-width="1.5"/>
+              <path d="M26 42 C25 54, 23 64, 32 66 C41 64, 39 54, 38 42 Z" fill="#efe4d4"/>
+              <path d="M10 42 C10 22, 54 22, 54 42 C44 46, 20 46, 10 42 Z" fill="#8c5338"/>
+              <circle cx="22" cy="32" r="2" fill="#f7efe4" opacity="0.9"/>
+              <circle cx="33" cy="27" r="2.3" fill="#f7efe4" opacity="0.9"/>
+              <circle cx="43" cy="34" r="1.8" fill="#f7efe4" opacity="0.9"/>
+              <circle cx="29" cy="37" r="1.6" fill="#f7efe4" opacity="0.9"/>
+            </g>`
+        },
+        {
+          name: 'Шар из ротанга и корицы',
+          short: 'Ротанг',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="14" stroke="#b58d5d" stroke-width="1.5"/>
+              <circle cx="32" cy="42" r="25" fill="#d9c7b2" stroke="#9e7b56" stroke-width="2"/>
+              <path d="M12 32 Q32 48 52 32 M10 46 Q32 30 54 46 M22 19 Q38 42 22 65 M42 19 Q26 42 42 65" stroke="#85623e" stroke-width="2.2" fill="none"/>
+              <rect x="18" y="16" width="28" height="6" rx="3" transform="rotate(-12 32 19)" fill="#7a4326"/>
+            </g>`
+        },
+        {
+          name: 'Деревянный оленёнок',
+          short: 'Олень',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="26" stroke="#d4b483" stroke-width="1.5"/>
+              <path d="M20 26 L16 14 M18 20 L13 18 M23 26 L26 15" stroke="#8c5e3c" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="19" cy="31" rx="6" ry="4.5" fill="#c99a6e"/>
+              <rect x="20" y="36" width="24" height="12" rx="6" fill="#c99a6e"/>
+              <line x1="23" y1="46" x2="21" y2="66" stroke="#b07d50" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="28" y1="46" x2="28" y2="66" stroke="#b07d50" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="37" y1="46" x2="36" y2="66" stroke="#b07d50" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="42" y1="46" x2="44" y2="66" stroke="#b07d50" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M18 35 Q23 39 27 35" stroke="#3a6b4b" stroke-width="3" fill="none"/>
+            </g>`
+        },
+        {
+          name: 'Сосновая шишка с инеем',
+          short: 'Шишка',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="14" stroke="#d4b483" stroke-width="1.5"/>
+              <ellipse cx="32" cy="43" rx="18" ry="25" fill="#5e3a24"/>
+              <path d="M20 28 Q32 36 44 28 M16 38 Q32 48 48 38 M16 48 Q32 58 48 48 M21 58 Q32 65 43 58" stroke="#9e6d4b" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M22 28 Q32 34 42 28 M18 38 Q32 45 46 38 M18 48 Q32 55 46 48" stroke="#ffffff" stroke-width="1.2" opacity="0.75" fill="none" stroke-dasharray="4 3"/>
+            </g>`
+        }
+      ],
+
+      // Зефирные облака
+      marshmallow_clouds: [
+        {
+          name: 'Пушистый розовый шар-помпон',
+          short: 'Помпон',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="14" stroke="#e8b5c6" stroke-width="1.5"/>
+              <g fill="#fad4e0" stroke="#f0b6c8" stroke-width="0.8">
+                <circle cx="32" cy="42" r="22"/>
+                <circle cx="32" cy="19" r="7"/>
+                <circle cx="48" cy="25" r="7"/>
+                <circle cx="54" cy="42" r="7"/>
+                <circle cx="48" cy="58" r="7"/>
+                <circle cx="32" cy="64" r="7"/>
+                <circle cx="16" cy="58" r="7"/>
+                <circle cx="10" cy="42" r="7"/>
+                <circle cx="16" cy="25" r="7"/>
+              </g>
+              <circle cx="32" cy="42" r="16" fill="#ffeaf1" opacity="0.7"/>
+            </g>`
+        },
+        {
+          name: 'Стеклянный шар в сетку',
+          short: 'Сетка',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="12" stroke="#e8b5c6" stroke-width="1.5"/>
+              <rect x="27" y="10" width="10" height="6" rx="1.5" fill="#e5d4dc"/>
+              <circle cx="32" cy="42" r="25" fill="url(#glassPink)"/>
+              <circle cx="32" cy="42" r="25" fill="url(#pinkDiamondGrid)"/>
+              <ellipse cx="23" cy="30" rx="5" ry="3" transform="rotate(-30 23 30)" fill="#ffffff" opacity="0.55"/>
+            </g>`
+        },
+        {
+          name: 'Розовая сосулька-юла',
+          short: 'Юла',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="12" stroke="#e8b5c6" stroke-width="1.5"/>
+              <rect x="28" y="10" width="8" height="5" rx="1" fill="#e5d4dc"/>
+              <path d="M32 15 L42 28 L52 38 L40 48 L32 70 L24 48 L12 38 L22 28 Z" fill="#f7c8d6" stroke="#ffffff" stroke-width="1"/>
+              <line x1="12" y1="38" x2="52" y2="38" stroke="#ffffff" stroke-width="1.5" opacity="0.8"/>
+              <ellipse cx="27" cy="31" rx="3" ry="6" fill="#ffffff" opacity="0.45"/>
+            </g>`
+        },
+        {
+          name: 'Перламутровый шар с глиттером',
+          short: 'Глиттер',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="12" stroke="#e8b5c6" stroke-width="1.5"/>
+              <rect x="27" y="10" width="10" height="6" rx="1.5" fill="#e5d4dc"/>
+              <circle cx="32" cy="42" r="25" fill="#e6cdd5"/>
+              <circle cx="32" cy="42" r="25" fill="url(#silverSparkle)" opacity="0.5"/>
+              <ellipse cx="23" cy="29" rx="6" ry="3.5" transform="rotate(-30 23 29)" fill="#ffffff" opacity="0.7"/>
+            </g>`
+        },
+        {
+          name: 'Хрустальная капля-подвеска',
+          short: 'Капля',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="14" stroke="#d0e8f2" stroke-width="1.5"/>
+              <circle cx="32" cy="18" r="3.5" fill="url(#iridescentPoly)"/>
+              <polygon points="32,24 44,44 32,68 20,44" fill="url(#iridescentPoly)" stroke="#ffffff" stroke-width="1.2"/>
+              <line x1="32" y1="24" x2="32" y2="68" stroke="#ffffff" stroke-width="1" opacity="0.8"/>
+            </g>`
+        }
+      ],
+
+      // Игристое настроение
+      sparkling_mood: [
+        {
+          name: 'Золотой грибок в пайетках',
+          short: 'Грибок',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="16" stroke="#e6c373" stroke-width="1.5"/>
+              <path d="M26 42 C25 54, 24 64, 32 66 C40 64, 39 54, 38 42 Z" fill="#f5ead6"/>
+              <path d="M10 42 C10 21, 54 21, 54 42 C44 46, 20 46, 10 42 Z" fill="url(#glassGold)"/>
+              <circle cx="22" cy="31" r="2" fill="#fffbe6"/>
+              <circle cx="32" cy="27" r="2.2" fill="#fffbe6"/>
+              <circle cx="42" cy="32" r="2" fill="#fffbe6"/>
+              <circle cx="27" cy="37" r="1.8" fill="#fffbe6"/>
+              <circle cx="37" cy="37" r="1.8" fill="#fffbe6"/>
+            </g>`
+        },
+        {
+          name: 'Золотая кисточка с бусиной',
+          short: 'Кисточка',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="14" stroke="#e6c373" stroke-width="1.5"/>
+              <circle cx="32" cy="18" r="5.5" fill="url(#glassGold)"/>
+              <rect x="27" y="23" width="10" height="4" rx="1.5" fill="#b88b3a"/>
+              <path d="M27 27 L21 68 L43 68 L37 27 Z" fill="#e6c373"/>
+              <path d="M29 27 L26 68 M32 27 L32 68 M35 27 L38 68" stroke="#9e7429" stroke-width="1.2"/>
+            </g>`
+        },
+        {
+          name: 'Рифлёный шар шампань',
+          short: 'Шампань',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="12" stroke="#e6c373" stroke-width="1.5"/>
+              <rect x="27" y="10" width="10" height="6" rx="1.5" fill="#d4af37"/>
+              <circle cx="32" cy="42" r="25" fill="url(#glassGold)"/>
+              <path d="M32 17 C22 27, 22 57, 32 67 M32 17 C42 27, 42 57, 32 67 M32 17 C15 27, 15 57, 32 67 M32 17 C49 27, 49 57, 32 67" stroke="#fffbe6" stroke-width="1.2" opacity="0.65" fill="none"/>
+            </g>`
+        },
+        {
+          name: 'Лучистая звезда шампань',
+          short: 'Звезда',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="14" stroke="#e6c373" stroke-width="1.5"/>
+              <polygon points="32,12 36,34 58,38 36,42 32,66 28,42 6,38 28,34" fill="url(#glassGold)" stroke="#fffbe6" stroke-width="1"/>
+              <polygon points="32,20 35,35 50,38 35,41 32,56 29,41 14,38 29,35" fill="#fffbe6" opacity="0.6"/>
+            </g>`
+        },
+        {
+          name: 'Ажурный золотой бантик',
+          short: 'Бантик',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="22" stroke="#e6c373" stroke-width="1.5"/>
+              <path d="M32 30 C16 16, 8 34, 32 34 C56 34, 48 16, 32 30 Z" fill="none" stroke="#e6c373" stroke-width="4.5"/>
+              <path d="M30 33 L18 62 M34 33 L46 62" stroke="#e6c373" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="32" cy="31" r="4.5" fill="#fffbe6" stroke="#b88b3a" stroke-width="1.5"/>
+            </g>`
+        }
+      ],
+
+      // Первый снег
+      first_snow: [
+        {
+          name: 'Пушистый белый шар с перьями',
+          short: 'Пух',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="12" stroke="#c5d6e0" stroke-width="1.5"/>
+              <rect x="27" y="10" width="10" height="6" rx="1.5" fill="#c5d6e0"/>
+              <circle cx="32" cy="42" r="25" fill="#ffffff" stroke="#dce6ec" stroke-width="1.2"/>
+              <path d="M22 30 Q32 24 42 32 M18 42 Q32 36 46 44 M22 54 Q32 48 42 56" stroke="#d0dee6" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <circle cx="25" cy="35" r="7" fill="#ffffff" opacity="0.8"/>
+            </g>`
+        },
+        {
+          name: 'Серебристый диско-шар в стразах',
+          short: 'Диско',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="12" stroke="#c5d6e0" stroke-width="1.5"/>
+              <rect x="27" y="10" width="10" height="6" rx="1.5" fill="#a8bcc7"/>
+              <circle cx="32" cy="42" r="25" fill="url(#glassSilver)"/>
+              <circle cx="32" cy="42" r="25" fill="url(#silverSparkle)"/>
+              <ellipse cx="23" cy="29" rx="5" ry="3" transform="rotate(-30 23 29)" fill="#ffffff" opacity="0.85"/>
+            </g>`
+        },
+        {
+          name: 'Хрустальная ледяная сосулька',
+          short: 'Сосулька',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="10" stroke="#c5d6e0" stroke-width="1.5"/>
+              <rect x="28" y="8" width="8" height="5" rx="1" fill="#c5d6e0"/>
+              <path d="M26 13 L38 13 L36 30 L39 42 L34 56 L32 72 L30 56 L25 42 L28 30 Z" fill="url(#icicleGrad)" stroke="#b5d8eb" stroke-width="1"/>
+              <line x1="31" y1="15" x2="31" y2="68" stroke="#ffffff" stroke-width="1.5"/>
+            </g>`
+        },
+        {
+          name: 'Зимняя снежная птичка',
+          short: 'Птичка',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="24" stroke="#c5d6e0" stroke-width="1.5"/>
+              <polygon points="44,44 60,36 58,48" fill="#9eb0ba"/>
+              <ellipse cx="32" cy="42" rx="16" ry="13" fill="#ffffff" stroke="#d0dee6" stroke-width="1"/>
+              <path d="M26 38 Q38 34 44 44 Q34 48 26 38 Z" fill="#b8c7d0"/>
+              <polygon points="16,38 10,41 16,43" fill="#5a656b"/>
+              <circle cx="21" cy="38" r="2" fill="#1e2428"/>
+            </g>`
+        },
+        {
+          name: 'Белоснежный бархатный шар',
+          short: 'Бархат',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="12" stroke="#c5d6e0" stroke-width="1.5"/>
+              <rect x="27" y="10" width="10" height="6" rx="1.5" fill="#c5d6e0"/>
+              <circle cx="32" cy="42" r="25" fill="url(#plushCream)" stroke="#d8e3e8" stroke-width="1"/>
+              <ellipse cx="24" cy="30" rx="6" ry="4" transform="rotate(-25 24 30)" fill="#ffffff" opacity="0.9"/>
+            </g>`
+        }
+      ],
+
+      // Рождественские истории
+      christmas_stories: [
+        {
+          name: 'Полосатый шар-леденец',
+          short: 'Леденец',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="12" stroke="#f5c542" stroke-width="1.5"/>
+              <rect x="27" y="10" width="10" height="6" rx="1.5" fill="#f5c542"/>
+              <circle cx="32" cy="42" r="25" fill="url(#glassRed)"/>
+              <path d="M32 17 C20 27, 20 57, 32 67 C44 57, 44 27, 32 17 Z" fill="#ffffff" opacity="0.92"/>
+              <path d="M32 17 C27 27, 27 57, 32 67 C37 57, 37 27, 32 17 Z" fill="#2d6a4f"/>
+              <ellipse cx="23" cy="30" rx="5" ry="3" transform="rotate(-30 23 30)" fill="#ffffff" opacity="0.5"/>
+            </g>`
+        },
+        {
+          name: 'Красный бархатный шар с золотом',
+          short: 'Бархат',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="12" stroke="#f5c542" stroke-width="1.5"/>
+              <rect x="27" y="10" width="10" height="6" rx="1.5" fill="#f5c542"/>
+              <circle cx="32" cy="42" r="25" fill="url(#glassRed)"/>
+              <path d="M16 32 L32 48 L48 32 M16 52 L32 36 L48 52" stroke="#f5c542" stroke-width="2" fill="none"/>
+              <circle cx="32" cy="42" r="3" fill="#f5c542"/>
+            </g>`
+        },
+        {
+          name: 'Золотая рождественская валторна',
+          short: 'Валторна',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="20" stroke="#f5c542" stroke-width="1.5"/>
+              <circle cx="30" cy="40" r="14" fill="none" stroke="#e6b83a" stroke-width="4.5"/>
+              <circle cx="30" cy="40" r="9" fill="none" stroke="#fff3b0" stroke-width="2"/>
+              <polygon points="38,44 56,56 46,64 34,48" fill="#e6b83a" stroke="#b8861b" stroke-width="1"/>
+              <path d="M30 24 L22 18 L24 27 Z M30 24 L38 18 L36 27 Z" fill="#c82832"/>
+            </g>`
+        },
+        {
+          name: 'Красный бархатный снегирь',
+          short: 'Снегирь',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="24" stroke="#f5c542" stroke-width="1.5"/>
+              <polygon points="44,44 60,36 58,48" fill="#7d0f15"/>
+              <ellipse cx="32" cy="42" rx="16" ry="13" fill="url(#glassRed)"/>
+              <path d="M26 38 Q38 34 44 44 Q34 48 26 38 Z" fill="#f5c542" opacity="0.8"/>
+              <polygon points="16,38 10,41 16,43" fill="#f5c542"/>
+              <circle cx="21" cy="38" r="2" fill="#1a1a1a"/>
+            </g>`
+        },
+        {
+          name: 'Рождественский фонарик',
+          short: 'Фонарик',
+          viewBox: '0 0 64 76',
+          svg: `
+            <g filter="url(#figShadow)">
+              <line x1="32" y1="0" x2="32" y2="12" stroke="#f5c542" stroke-width="1.5"/>
+              <polygon points="32,12 18,24 46,24" fill="#c82832"/>
+              <rect x="21" y="24" width="22" height="34" rx="2" fill="#fff7d6" stroke="#c82832" stroke-width="3"/>
+              <ellipse cx="32" cy="42" rx="5" ry="9" fill="#ffbe3b" opacity="0.85"/>
+              <line x1="32" y1="24" x2="32" y2="58" stroke="#c82832" stroke-width="2"/>
+              <rect x="18" y="58" width="28" height="5" rx="2" fill="#c82832"/>
+            </g>`
+        }
+      ]
+    };
+
+    // Тип игрушки -> индекс в REALISTIC_ORNAMENTS. Маппинг воспроизводит примеры
+    // из инструкции: ball(0) «Полосатый изумрудный шар» -> «Пушистый розовый
+    // шар-помпон», toy(1) «Лесной грибочек» -> «Стеклянный шар в сетку»,
+    // icicle(2) «Шар из ротанга» -> «Сосулька-юла».
+    const ORNAMENT_INDEX = { ball: 0, toy: 1, icicle: 2, figurine: 3, star: 4 };
+
+    // Раунд-робин выбора игрушек: слот палитры показывает следующий дизайн
+    // (0..4) и ставит именно его; счётчик свой у каждого слота.
+    const ornCycle = {};
+
+    // Текущий индекс слота палитры: до первого использования — «родной» индекс типа.
+    function palOrnIdx(slotId) {
+      return ornCycle[slotId] !== undefined ? ornCycle[slotId] : ORNAMENT_INDEX[slotId];
+    }
+
+    function getOrnamentByIdx(colKey, idx) {
+      return REALISTIC_ORNAMENTS[colKey][idx];
+    }
+
+    // Inline-SVG для DOM (палитра, сцена, drag-ghost): высота задана, ширина по аспекту viewBox.
+    function ornamentSVGMarkup(colKey, idx, height) {
+      const orn = getOrnamentByIdx(colKey, idx);
+      const [, , vbW, vbH] = orn.viewBox.split(' ').map(Number);
+      const w = Math.round(height * vbW / vbH);
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${height}" viewBox="${orn.viewBox}">${orn.svg}</svg>`;
+    }
+
+    // Standalone-SVG для canvas: defs фигур и игрушек внутри, т.к. Image рендерит
+    // изолированный документ (игрушки ссылаются и на figShadow/plushCream/iridescentPoly).
+    function ornamentStandaloneSVG(colKey, idx) {
+      const orn = getOrnamentByIdx(colKey, idx);
+      const [, , vbW, vbH] = orn.viewBox.split(' ').map(Number);
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${vbW}" height="${vbH}" viewBox="${orn.viewBox}"><defs>${FIGURE_DEFS}${ORNAMENT_DEFS}</defs>${orn.svg}</svg>`;
+    }
+
+    // Кэш загруженных Image игрушек по "colKey:idx".
+    const ornamentImageCache = new Map();
+
+    function loadOrnamentImage(colKey, idx) {
+      const key = colKey + ':' + idx;
+      let promise = ornamentImageCache.get(key);
+      if (!promise) {
+        promise = new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => {
+            ornamentImageCache.delete(key);
+            reject(new Error('Не удалось загрузить SVG игрушки ' + key));
+          };
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ornamentStandaloneSVG(colKey, idx));
+        });
+        ornamentImageCache.set(key, promise);
+      }
+      return promise;
+    }
+
+    const LEFT_ITEMS = [
+      { id: 'ball', label: 'Шар', isUnderTree: false, size: 28 },
+      { id: 'toy', label: 'Игрушка', isUnderTree: false, size: 28 },
+      { id: 'icicle', label: 'Сосулька', isUnderTree: false, size: 30 },
+      { id: 'santa', label: 'Дед Мороз', isUnderTree: true, size: 56 }
+    ];
+
+    const RIGHT_ITEMS = [
+      { id: 'star', label: 'Звезда', isUnderTree: false, size: 36 },
+      { id: 'figurine', label: 'Фигурка', isUnderTree: false, size: 30 },
+      { id: 'deer', label: 'Олень', isUnderTree: true, size: 56 }
+    ];
+
+    const ALL_ITEM_TYPES = [...LEFT_ITEMS, ...RIGHT_ITEMS];
+
+    let currentCollectionKey = 'christmas_stories';
+    let placedItems = [];
+    let luckyDensity = 14;
+    let nextId = 1;
+
+    const stage = document.getElementById('treeStage');
+    const collectionsBar = document.getElementById('collectionsBar');
+    const leftPalette = document.getElementById('leftPalette');
+    const rightPalette = document.getElementById('rightPalette');
+    const productsList = document.getElementById('productsList');
+    const densityTextEl = document.getElementById('densityText');
+    const activeCollectionBadgeEl = document.getElementById('activeCollectionBadge');
+    const productsColTitleEl = document.getElementById('productsColTitle');
+    const collectionCatalogLinkEl = document.getElementById('collectionCatalogLink');
+
+    const shareModal = document.getElementById('shareModal');
+    const postcardPreview = document.getElementById('postcardPreview');
+    const btnDownloadPostcard = document.getElementById('btnDownloadPostcard');
+
+    function getItemSVG(type, colKey, size = 30, ornIdx) {
+      switch (type) {
+        case 'ball':
+        case 'toy':
+        case 'icicle':
+        case 'figurine':
+        case 'star':
+          // Реалистичная игрушка из REALISTIC_ORNAMENTS: индекс — ornIdx
+          // (циклический выбор) или «родной» индекс типа по ORNAMENT_INDEX.
+          return ornamentSVGMarkup(colKey, ornIdx !== undefined ? ornIdx : ORNAMENT_INDEX[type], size);
+        case 'santa':
+        case 'deer':
+          // Реалистичная фигура из REALISTIC_FIGURES: [0] santa, [1] deer.
+          return figureSVGMarkup(colKey, type, size);
+      }
+    }
+
+    function renderCollections() {
+      collectionsBar.innerHTML = '';
+      Object.entries(COLLECTIONS).forEach(([key, col]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'col-chip' + (key === currentCollectionKey ? ' active' : '');
+        btn.innerHTML = `<span class="col-dot" style="background:${col.accent}"></span>${col.title}`;
+        btn.onclick = () => selectCollection(key);
+        collectionsBar.appendChild(btn);
+      });
+    }
+
+    function selectCollection(key) {
+      currentCollectionKey = key;
+      const col = COLLECTIONS[key];
+      activeCollectionBadgeEl.textContent = col.title;
+      productsColTitleEl.textContent = col.title;
+      renderCollections();
+      renderPalettes();
+      renderPlacedItems();
+      renderProducts();
+
+      const activeChip = collectionsBar.querySelector('.col-chip.active');
+      if (activeChip) {
+        activeChip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    function renderSideColumn(container, items) {
+      container.innerHTML = '';
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'palette-item';
+        // У фигур и игрушек подпись короткая (short) из данных коллекции,
+        // полное имя остаётся в name. Слот-игрушка — окно выбора раунд-робина:
+        // показывает текущий дизайн и подписью, и картинкой.
+        let label;
+        let ornIdx;
+        if (item.id === 'santa' || item.id === 'deer') {
+          label = getFigure(currentCollectionKey, item.id).short;
+        } else if (ORNAMENT_INDEX[item.id] !== undefined) {
+          ornIdx = palOrnIdx(item.id);
+          label = getOrnamentByIdx(currentCollectionKey, ornIdx).short;
+        } else {
+          label = item.label;
+        }
+        div.innerHTML = `
+          ${getItemSVG(item.id, currentCollectionKey, 26, ornIdx)}
+          <span>${label}</span>
+        `;
+        setupDragFromPalette(div, item);
+        container.appendChild(div);
+      });
+    }
+
+    function renderPalettes() {
+      renderSideColumn(leftPalette, LEFT_ITEMS);
+      renderSideColumn(rightPalette, RIGHT_ITEMS);
+    }
+
+    function renderPlacedItems() {
+      stage.querySelectorAll('.placed-item').forEach(el => el.remove());
+      placedItems.forEach(item => {
+        const meta = ALL_ITEM_TYPES.find(t => t.id === item.type);
+        const isOrn = ORNAMENT_INDEX[item.type] !== undefined;
+        const el = document.createElement('div');
+        el.className = 'placed-item' + (meta.isUnderTree ? ' under-tree' : '');
+        el.style.left = item.x + '%';
+        el.style.top = item.y + '%';
+        el.innerHTML = getItemSVG(
+          item.type, currentCollectionKey, meta.size,
+          isOrn ? (item.ornIdx !== undefined ? item.ornIdx : ORNAMENT_INDEX[item.type]) : undefined
+        );
+        if (isOrn) {
+          // Клик по орнаменту — следующий дизайн round-robin, позиция сохраняется.
+          el.title = 'Нажмите, чтобы сменить игрушку';
+          el.onclick = (e) => {
+            e.stopPropagation();
+            const cur = item.ornIdx !== undefined ? item.ornIdx : ORNAMENT_INDEX[item.type];
+            item.ornIdx = (cur + 1) % 5;
+            renderPlacedItems();
+          };
+        } else {
+          el.title = 'Нажмите, чтобы снять';
+          el.onclick = (e) => {
+            e.stopPropagation();
+            placedItems = placedItems.filter(p => p.id !== item.id);
+            renderPlacedItems();
+          };
+        }
+        stage.appendChild(el);
+      });
+    }
+
+    function renderProducts() {
+      const col = COLLECTIONS[currentCollectionKey];
+      collectionCatalogLinkEl.href = col.catalogUrl;
+      productsList.innerHTML = '';
+
+      col.products.forEach(prod => {
+        const card = document.createElement('a');
+        card.className = 'product-card';
+        card.href = prod.url;
+        card.target = '_blank';
+        card.rel = 'noopener';
+        card.innerHTML = `
+          <div class="product-top">
+            ${getItemSVG(prod.type, currentCollectionKey, 34)}
+            <div class="product-name">${prod.name}</div>
+          </div>
+          <div class="product-bottom">
+            <span class="product-buy">В каталог</span>
+          </div>
+        `;
+        productsList.appendChild(card);
+      });
+    }
+
+    function setupDragFromPalette(element, itemMeta) {
+      element.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        // Для слота-игрушки фиксируем дизайн ещё до drag: ghost и поставленная
+        // игрушка — один и тот же индекс round-robin.
+        const isOrn = ORNAMENT_INDEX[itemMeta.id] !== undefined;
+        const dropIdx = isOrn ? palOrnIdx(itemMeta.id) : undefined;
+        const ghost = document.createElement('div');
+        ghost.className = 'drag-ghost';
+        ghost.innerHTML = getItemSVG(itemMeta.id, currentCollectionKey, itemMeta.size + 6, dropIdx);
+        ghost.style.left = e.clientX + 'px';
+        ghost.style.top = e.clientY + 'px';
+        document.body.appendChild(ghost);
+
+        const onMove = (ev) => {
+          ghost.style.left = ev.clientX + 'px';
+          ghost.style.top = ev.clientY + 'px';
+        };
+
+        const onUp = (ev) => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          ghost.remove();
+
+          const rect = stage.getBoundingClientRect();
+          const relX = ((ev.clientX - rect.left) / rect.width) * 100;
+          const relY = ((ev.clientY - rect.top) / rect.height) * 100;
+
+          if (relX >= 18 && relX <= 82 && relY >= 6 && relY <= 95) {
+            const placed = {
+              id: nextId++,
+              type: itemMeta.id,
+              x: Math.round(relX * 10) / 10,
+              y: Math.round(relY * 10) / 10
+            };
+            if (isOrn) placed.ornIdx = dropIdx;
+            placedItems.push(placed);
+            // Следующий выбор из этого слота покажет следующий дизайн round-robin.
+            if (isOrn) ornCycle[itemMeta.id] = (dropIdx + 1) % 5;
+            renderPlacedItems();
+            renderPalettes();
+          }
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+    }
+
+    document.getElementById('btnMinus').onclick = () => {
+      luckyDensity = Math.max(6, luckyDensity - 3);
+      densityTextEl.textContent = `${luckyDensity} шт.`;
+    };
+
+    document.getElementById('btnPlus').onclick = () => {
+      luckyDensity = Math.min(28, luckyDensity + 3);
+      densityTextEl.textContent = `${luckyDensity} шт.`;
+    };
+
+    document.getElementById('btnLucky').onclick = () => {
+      const keys = Object.keys(COLLECTIONS);
+      const otherKeys = keys.filter(k => k !== currentCollectionKey);
+      const randomKey = otherKeys[Math.floor(Math.random() * otherKeys.length)];
+
+      placedItems = [];
+      placedItems.push({ id: nextId++, type: 'star', x: 50, y: 11.5 });
+
+      const ornaments = ['ball', 'toy', 'icicle', 'figurine'];
+      for (let i = 0; i < luckyDensity; i++) {
+        const t = (i + 0.5) / luckyDensity;
+        const y = 23 + t * 55;
+        const maxHalfWidth = 6 + t * 21;
+        const x = 50 + (Math.random() * 2 - 1) * maxHalfWidth;
+        const type = ornaments[Math.floor(Math.random() * ornaments.length)];
+        placedItems.push({
+          id: nextId++,
+          type,
+          x: Math.round(x * 10) / 10,
+          y: Math.round(y * 10) / 10
+        });
+      }
+
+      const underType = Math.random() > 0.5 ? 'santa' : 'deer';
+      const underX = Math.random() > 0.5 ? 29 : 71;
+      placedItems.push({ id: nextId++, type: underType, x: underX, y: 87 });
+
+      selectCollection(randomKey);
+      showToast(`Коллекция «${COLLECTIONS[randomKey].title}»!`);
+    };
+
+    document.getElementById('btnClear').onclick = () => {
+      placedItems = [];
+      renderPlacedItems();
+    };
+
+    // Прямая отрисовка ёлки на Canvas (без внешней загрузки SVG)
+    function drawTreeOnCanvas(ctx) {
+      // Сугроб
+      const snowGrad = ctx.createRadialGradient(400, 844, 20, 400, 844, 330);
+      snowGrad.addColorStop(0, '#e8f3f1');
+      snowGrad.addColorStop(1, '#9cb8b3');
+      ctx.fillStyle = snowGrad;
+      ctx.beginPath();
+      ctx.ellipse(400, 844, 330, 64, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ствол
+      ctx.fillStyle = '#4a2e1b';
+      ctx.fillRect(370, 730, 60, 104);
+
+      // Ярусы веток (масштаб 2x от viewBox 400x460)
+      const tiers = [
+        { topY: 450, botY: 750, halfW: 236, color: '#1b5932' },
+        { topY: 330, botY: 596, halfW: 196, color: '#226b3d' },
+        { topY: 220, botY: 444, halfW: 156, color: '#2b824b' },
+        { topY: 92,  botY: 296, halfW: 108, color: '#36995a' }
+      ];
+
+      tiers.forEach(t => {
+        ctx.fillStyle = t.color;
+        ctx.beginPath();
+        ctx.moveTo(400, t.topY);
+        ctx.lineTo(400 - t.halfW, t.botY);
+        ctx.quadraticCurveTo(400, t.botY + 26, 400 + t.halfW, t.botY);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Огоньки гирлянды
+      ctx.fillStyle = '#ffd86b';
+      const garlands = [
+        { y0: 270, y1: 310, w: 76, count: 6 },
+        { y0: 404, y1: 460, w: 124, count: 9 },
+        { y0: 552, y1: 624, w: 172, count: 12 },
+        { y0: 704, y1: 788, w: 208, count: 15 }
+      ];
+      garlands.forEach(g => {
+        for (let i = 0; i <= g.count; i++) {
+          const p = i / g.count;
+          const gx = 400 - g.w + p * g.w * 2;
+          const gy = g.y0 + Math.sin(p * Math.PI) * (g.y1 - g.y0);
+          ctx.beginPath();
+          ctx.arc(gx, gy, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
+
+    // Прямая отрисовка украшений на Canvas. Асинхронная: сначала грузится
+    // SVG-картинка фигуры или игрушки.
+    async function drawOrnamentOnCanvas(ctx, item, cx, cy, size, colKey) {
+      const r = size;
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      if (item.type === 'santa' || item.type === 'deer') {
+        // Реалистичная фигура: SVG -> Image -> drawImage. Высота r*1.4 подобрана
+        // под масштаб прежних примитивов; рисуем по центру, как на сцене.
+        try {
+          const fig = getFigure(colKey, item.type);
+          const [, , vbW, vbH] = fig.viewBox.split(' ').map(Number);
+          const h = r * 1.4;
+          const w = h * vbW / vbH;
+          const img = await loadFigureImage(colKey, item.type);
+          ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        } catch (e) {
+          console.warn('Открытка: фигура не отрисована', e);
+        }
+      } else {
+        // Реалистичная игрушка: SVG -> Image -> drawImage. Индекс — ornIdx
+        // (циклический выбор) или «родной» индекс типа по ORNAMENT_INDEX.
+        try {
+          const idx = item.ornIdx !== undefined ? item.ornIdx : ORNAMENT_INDEX[item.type];
+          const orn = getOrnamentByIdx(colKey, idx);
+          const [, , vbW, vbH] = orn.viewBox.split(' ').map(Number);
+          const h = r * 1.5;
+          const w = h * vbW / vbH;
+          const img = await loadOrnamentImage(colKey, idx);
+          ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        } catch (e) {
+          console.warn('Открытка: игрушка не отрисована', e);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    async function renderPostcard() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 980;
+      const ctx = canvas.getContext('2d');
+
+      // Фон
+      const grad = ctx.createRadialGradient(400, 240, 40, 400, 450, 620);
+      grad.addColorStop(0, '#24463b');
+      grad.addColorStop(1, '#0d1d18');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 800, 980);
+
+      // Снежинки
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      [[190, 140], [600, 120], [560, 230], [210, 290], [610, 420], [180, 520]].forEach(([sx, sy]) => {
+        ctx.beginPath();
+        ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Ёлка
+      drawTreeOnCanvas(ctx);
+
+      // Игрушки и фигуры
+      for (const item of placedItems) {
+        const meta = ALL_ITEM_TYPES.find(t => t.id === item.type);
+        const px = (item.x / 100) * 800;
+        const py = (item.y / 100) * 920;
+        await drawOrnamentOnCanvas(ctx, item, px, py, meta.size, currentCollectionKey);
+      }
+
+      // Нижняя плашка с логотипом и названием коллекции
+      const col = COLLECTIONS[currentCollectionKey];
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 900, 800, 80);
+
+      // Мини-домик Лемана ПРО
+      ctx.fillStyle = '#FFD200';
+      ctx.beginPath();
+      ctx.moveTo(46, 916);
+      ctx.lineTo(28, 932);
+      ctx.lineTo(28, 950);
+      ctx.lineTo(36, 950);
+      ctx.lineTo(36, 936);
+      ctx.lineTo(46, 926);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#B68400';
+      ctx.beginPath();
+      ctx.moveTo(46, 916);
+      ctx.lineTo(64, 932);
+      ctx.lineTo(64, 950);
+      ctx.lineTo(28, 950);
+      ctx.lineTo(28, 943);
+      ctx.lineTo(56, 943);
+      ctx.lineTo(56, 936);
+      ctx.lineTo(46, 926);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#1c242b';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(`Лемана ПРО • «${col.title}»`, 82, 948);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      return { dataUrl, blob };
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    document.getElementById('btnShare').onclick = async () => {
+      const col = COLLECTIONS[currentCollectionKey];
+      const shareCaption = `🎄 Моя ёлка в стиле «${col.title}» в Лемана ПРО!`;
+      const fullCopyText = `${shareCaption}\n${col.catalogUrl}`;
+
+      const postcard = await renderPostcard();
+
+      if (navigator.share) {
+        try {
+          if (postcard.blob) {
+            const file = new File([postcard.blob], 'elka-lemanapro.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                title: 'Наряди ёлку — Лемана ПРО',
+                text: shareCaption,
+                url: col.catalogUrl,
+                files: [file]
+              });
+              return;
+            }
+          }
+          await navigator.share({
+            title: 'Наряди ёлку — Лемана ПРО',
+            text: shareCaption,
+            url: col.catalogUrl
+          });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      await copyToClipboard(fullCopyText);
+      postcardPreview.src = postcard.dataUrl;
+      btnDownloadPostcard.href = postcard.dataUrl;
+      shareModal.classList.add('open');
+      showToast('Ссылка на коллекцию скопирована!');
+    };
+
+    document.getElementById('btnCopyShareLink').onclick = async () => {
+      const col = COLLECTIONS[currentCollectionKey];
+      const fullCopyText = `🎄 Моя ёлка в стиле «${col.title}» в Лемана ПРО!\n${col.catalogUrl}`;
+      const ok = await copyToClipboard(fullCopyText);
+      showToast(ok ? 'Ссылка на коллекцию скопирована!' : col.catalogUrl);
+    };
+
+    document.getElementById('closeShareModal').onclick = () => {
+      shareModal.classList.remove('open');
+    };
+
+    shareModal.onclick = (e) => {
+      if (e.target === shareModal) shareModal.classList.remove('open');
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    // Инициализация
+    selectCollection(currentCollectionKey);
+  </script>
+</body>
+</html>
+
